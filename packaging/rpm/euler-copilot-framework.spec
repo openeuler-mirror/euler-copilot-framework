@@ -3,7 +3,7 @@
 
 Name:               euler-copilot-framework
 Version:            2.2.0
-Release:            8
+Release:            9
 Summary:            Intelligent framework Engine Based On LLM (lite)
 License:            MulanPSL-2.0
 URL:                https://atomgit.com/openeuler/euler-copilot-framework
@@ -213,6 +213,8 @@ fi
 
 
 %changelog
+* Mon Aug 24 2026 Hongyu Shi <shywzt@iCloud.com> - 2.2.0-9
+- Align pyproject project version with RPM package version (2.2.0)
 * Mon Aug 24 2026 Hongyu Shi <shywzt@iCloud.com> - 2.2.0-8
 - Switch main package to all-uv deployment: runtime dependencies are installed
   into a project virtualenv via uv instead of system Python packages

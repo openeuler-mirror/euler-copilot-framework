@@ -1,6 +1,6 @@
 [project]
 name = "euler-copilot-framework"
-version = "0.10.1"
+version = "2.2.0"
 description = "EulerCopilot 后端服务"
 requires-python = ">=3.11, <3.12"
 dependencies = [
