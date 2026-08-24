@@ -8,8 +8,12 @@
 
 | 二进制包 | 类型 | 说明 |
 | -------- | ---- | ---- |
-| `witty-framework-lite` | 主包 | LLM 智能引擎（纯 Python），原 `euler-copilot-framework` |
-| `witty-mcp-manager` | 子包 | 通用 MCP 宿主/加载器，Nuitka 编译单文件 |
+| `witty-framework-lite` | 主包 | LLM 智能引擎（纯 Python，uv 虚拟环境运行），原 `euler-copilot-framework` |
+| `witty-mcp-manager` | 子包 | 通用 MCP 宿主/加载器，源码部署 + uv 运行 |
+
+主包与子包均采用全 uv 方案：RPM 仅依赖 `python3` 与 `uv`，
+运行依赖通过 `uv sync`（`uv.lock` 锁定）安装到各自的项目虚拟环境，
+不再依赖系统 Python 包。
 
 ## 文件
 
@@ -70,13 +74,7 @@ rpmbuild -ba \
 
 ## BuildRequires
 
-### witty-framework-lite
+无编译依赖（源码复制 + uv 运行时引导）。构建机仅需：
 
-无额外编译依赖（纯 Python 源码复制）。
-
-### witty-mcp-manager
-
-需要 Nuitka 编译环境：
-
-- `gcc`, `gcc-c++`, `patchelf`, `ccache`
-- `python3-dev`, `uv`
+- `rpm-build`
+- `createrepo_c`（本地安装验证时使用）

@@ -153,6 +153,7 @@ INCLUDES=(
     LICENSE
     README.md
     pyproject.toml
+    uv.lock
 )
 
 for item in "${INCLUDES[@]}"; do

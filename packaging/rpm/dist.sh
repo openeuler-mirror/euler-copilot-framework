@@ -128,6 +128,7 @@ SOURCE_PATHS=(
     LICENSE
     README.md
     pyproject.toml
+    uv.lock
 )
 
 info "生成源码 tarball: ${TARBALL_STEM}.tar.gz"

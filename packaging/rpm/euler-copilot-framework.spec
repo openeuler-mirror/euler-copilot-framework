@@ -3,7 +3,7 @@
 
 Name:               euler-copilot-framework
 Version:            2.2.0
-Release:            7%{?dist}
+Release:            8
 Summary:            Intelligent framework Engine Based On LLM (lite)
 License:            MulanPSL-2.0
 URL:                https://atomgit.com/openeuler/euler-copilot-framework
@@ -12,33 +12,8 @@ Source0:            %{name}-%{version}.tar.gz
 Provides:   witty-framework-lite = %{version}-%{release}
 Obsoletes:  witty-framework-lite < %{version}-%{release}
 
-BuildRequires:  python3-devel
-BuildRequires:  python3-pip
-
 Requires:   python3
-Requires:   python3-pip
-Requires:   python3-aiofiles
-Requires:   python3-asyncer
-Requires:   python3-asyncpg
-Requires:   python3-cryptography
-Requires:   python3-fastapi
-Requires:   python3-httpx-sse
-Requires:   python3-jinja2
-Requires:   python-jionlp
-Requires:   python3-jsonschema
-Requires:   python3-pandas
-Requires:   python3-pgvector
-Requires:   python3-pillow
-Requires:   python3-python-jsonpath
-Requires:   python3-magic
-Requires:   python3-mcp
-Requires:   python3-python-multipart
-Requires:   python3-tiktoken
-Requires:   python3-toml
-Requires:   python3-uvicorn
-Requires:   python3-xmltodict
-# MCP Center
-Requires:   python3-virtualenv
+Requires:   uv
 
 %description
 Intelligent framework engine based on LLM that supports calling traditional
@@ -65,13 +40,19 @@ sandboxing.
 
 
 %build
-# Source deployment only; witty-mcp-manager runtime environment is created by uv.
+# Source deployment only; runtime environments are created by uv.
 
 
 %install
 mkdir -p %{buildroot}%{_prefix}/lib/sysagent
 cp -ar apps       %{buildroot}%{_prefix}/lib/sysagent/
 cp -ar mcp_center %{buildroot}%{_prefix}/lib/sysagent/
+install -D -m 0644 pyproject.toml \
+    %{buildroot}%{_prefix}/lib/sysagent/pyproject.toml
+if [ -f uv.lock ]; then
+    install -D -m 0644 uv.lock \
+        %{buildroot}%{_prefix}/lib/sysagent/uv.lock
+fi
 mkdir -p %{buildroot}%{_datadir}/doc/sysagent
 cp -ar docs/* %{buildroot}%{_datadir}/doc/sysagent
 mkdir -p %{buildroot}%{_sharedstatedir}/sysagent
@@ -142,28 +123,18 @@ TMPFILES
 
 
 %post
-packages=(
-    "httpx==0.28.1"
-    "ollama==0.5.3"
-    "openai==2.3.0"
-    "pydantic==2.11.7"
-    "rich==14.2.0"
-    "sqlalchemy==2.0.41"
-)
+export UV_PROJECT_ENVIRONMENT=%{_sharedstatedir}/sysagent/.venv
+export UV_CACHE_DIR=%{_sharedstatedir}/sysagent/cache/uv
 
-mirror="https://mirrors.huaweicloud.com/repository/pypi/simple"
-failed_packages=()
+UV_SYNC_ARGS=(sync --no-dev --no-install-project --project %{_prefix}/lib/sysagent)
+if [ -f %{_prefix}/lib/sysagent/uv.lock ]; then
+    UV_SYNC_ARGS=(sync --locked --no-dev --no-install-project --project %{_prefix}/lib/sysagent)
+fi
 
-for package in "${packages[@]}"; do
-    echo "正在安装: $package"
-    if pip install --no-cache-dir "$package" -i "$mirror"; then
-        echo -e "\033[0;32m$package 安装成功\033[0m"
-    else
-        echo -e "\033[0;31m$package 安装失败\033[0m"
-        failed_packages+=("$package")
-    fi
-    echo "----------------------------------------"
-done
+if ! /usr/bin/uv "${UV_SYNC_ARGS[@]}"; then
+    echo "warning: sysagent virtual environment bootstrap failed during RPM installation" >&2
+    echo "warning: service startup will retry /usr/bin/uv sync; ensure network/package access is available" >&2
+fi
 
 %postun
 if [ $1 -eq 0 ]; then
@@ -242,6 +213,12 @@ fi
 
 
 %changelog
+* Mon Aug 24 2026 Hongyu Shi <shywzt@iCloud.com> - 2.2.0-8
+- Switch main package to all-uv deployment: runtime dependencies are installed
+  into a project virtualenv via uv instead of system Python packages
+- Remove system python3-* Requires and post-install pip bootstrap
+- Run sysagent.service through uv; sync is retried at service startup
+- Ship uv.lock in the source tarball for locked, reproducible installs
 * Fri Mar 27 2026 Hongyu Shi <shywzt@iCloud.com> - 2.2.0-7
 - Wait for network-online before starting witty-mcp-manager service
 - Warn explicitly when RPM post-install uv bootstrap fails

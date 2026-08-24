@@ -1,12 +1,17 @@
 [Unit]
-After=network.target nss-lookup.target
+Description=Witty Framework Lite
+Wants=network-online.target
+After=network.target nss-lookup.target network-online.target
 [Service]
 User=root
 WorkingDirectory=/usr/lib/sysagent
 Environment="PYTHONPATH=/usr/lib/sysagent"
 Environment="CONFIG=/etc/sysagent/config.toml"
 Environment="TIKTOKEN_CACHE_DIR=/var/lib/sysagent/tiktoken_cache"
-ExecStart=/usr/bin/python3 -m apps.main
+Environment="UV_PROJECT_ENVIRONMENT=/var/lib/sysagent/.venv"
+Environment="UV_CACHE_DIR=/var/lib/sysagent/cache/uv"
+ExecStartPre=/usr/bin/bash -lc 'if [ -f /usr/lib/sysagent/uv.lock ]; then exec /usr/bin/uv sync --locked --no-dev --no-install-project --project /usr/lib/sysagent; else exec /usr/bin/uv sync --no-dev --no-install-project --project /usr/lib/sysagent; fi'
+ExecStart=/usr/bin/bash -lc 'if [ -f /usr/lib/sysagent/uv.lock ]; then exec /usr/bin/uv run --locked --no-sync --project /usr/lib/sysagent python -m apps.main; else exec /usr/bin/uv run --no-sync --project /usr/lib/sysagent python -m apps.main; fi'
 ExecReload=/bin/kill -HUP $MAINPID
 Restart=on-failure
 RestartSec=10
