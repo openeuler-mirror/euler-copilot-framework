@@ -1,0 +1,110 @@
+# euler-copilot-framework devcontainer — compose 模式
+# 中间件只保留本仓库实际使用的：postgres(pgvector) / minio / mongo
+# 服务名即应用侧主机名：postgres、minio、mongo（见 .devcontainer/config.toml.example）
+# 凭据默认值仅供本地开发，通过环境变量或 .env 覆盖（见 .env.example）
+# 镜像默认：基础镜像走内网 hub.oepkgs.net；中间件走 Docker Hub。
+# 内网/镜像仓库不通时，通过 BASE_IMAGE / POSTGRES_IMAGE / MINIO_IMAGE / MONGO_IMAGE 覆盖（见 .env.example）
+
+services:
+  dev:
+    build:
+      context: ..
+      dockerfile: .devcontainer/Dockerfile
+      args:
+        USERNAME: vscode
+        USER_UID: 1000
+        USER_GID: 1000
+        BASE_IMAGE: ${BASE_IMAGE:-hub.oepkgs.net/openeuler/openeuler:24.03-lts-sp2}
+      # 构建期使用 host 网络：适配无默认 bridge 的受限环境（如本验证沙箱）；
+      # 仅影响镜像构建，不影响容器运行时网络
+      network: host
+    command: sleep infinity
+    extra_hosts:
+      # Linux 上 host.docker.internal 默认不可解析；映射到宿主机网关后，
+      # config.toml 中访问宿主机服务（如 Ollama）可用 host.docker.internal
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ..:/workspace:cached
+      # 缓存 volume 必须挂在 app 服务（compose 模式下 devcontainer.json 的 mounts 不生效）
+      - uv-cache:/home/vscode/.cache/uv
+      - pip-cache:/home/vscode/.cache/pip
+      - history:/commandhistory
+      - data:/tmp/euler-copilot-data
+    depends_on:
+      postgres:
+        condition: service_healthy
+      minio:
+        condition: service_healthy
+      mongo:
+        condition: service_healthy
+    # 需要从宿主机访问 FastAPI 时取消注释（框架内部端口 8002）
+    # ports:
+    #   - "8002:8002"
+
+  postgres:
+    image: ${POSTGRES_IMAGE:-pgvector/pgvector:pg16}
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-dev}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-dev}
+      POSTGRES_DB: ${POSTGRES_DB:-devdb}
+    volumes:
+      - pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-dev} -d ${POSTGRES_DB:-devdb}"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  minio:
+    image: ${MINIO_IMAGE:-minio/minio:RELEASE.2025-09-07T16-13-09Z}
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:-minioadmin}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:-minioadmin}
+    volumes:
+      - minio:/data
+    # 默认不映射宿主端口，应用经内部网络访问 minio:9000；需要控制台时再取消注释
+    # ports:
+    #   - "9001:9001"
+    healthcheck:
+      test: ["CMD", "mc", "ready", "local"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  # 单节点副本集 rs0：与部署 chart 一致（apps/common/mongo.py 连接串带
+  # directConnection=true&replicaSet=rs0）；开发凭据 dev/dev（仅限本机）
+  mongo:
+    image: ${MONGO_IMAGE:-mongo:7}
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_INITDB_ROOT_USERNAME:-dev}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_INITDB_ROOT_PASSWORD:-dev}
+      MONGO_INITDB_DATABASE: ${MONGO_INITDB_DATABASE:-euler_copilot}
+    # 副本集 + 鉴权需要 keyFile（与 deploy/chart/databases mongo.yaml 一致）
+    command:
+      - bash
+      - -c
+      - |
+        if [ ! -f "/data/db/file.key" ]; then
+            openssl rand -base64 756 > /data/db/file.key;
+        fi
+        chmod 400 /data/db/file.key;
+        chown 999:999 /data/db/file.key;
+        exec docker-entrypoint.sh mongod --replSet rs0 --bind_ip_all --keyFile /data/db/file.key
+    volumes:
+      - mongo:/data/db
+    healthcheck:
+      test: ["CMD-SHELL", "mongosh --quiet -u ${MONGO_INITDB_ROOT_USERNAME:-dev} -p ${MONGO_INITDB_ROOT_PASSWORD:-dev} --authenticationDatabase admin --eval \"try { rs.status().ok } catch (e) { rs.initiate({_id:'rs0',members:[{_id:0,host:'127.0.0.1:27017'}]}).ok }\""]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+
+volumes:
+  uv-cache:
+  pip-cache:
+  history:
+  data:
+  pg:
+  minio:
+  mongo:
