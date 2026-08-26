@@ -1,0 +1,72 @@
+# euler-copilot-framework 本地开发配置模板
+# 由 .devcontainer/post_install.sh 在容器首次创建时复制为 config/config.toml
+# （config/ 已被 .gitignore 忽略，不会入库）。
+# 字段与 apps/schemas/config.py 的 ConfigModel 对齐。
+# 占位值可直接用于本地联调；生产凭据不要写在这里。
+
+[deploy]
+mode = 'local'
+cookie = 'domain'
+data_dir = '/tmp/euler-copilot-data'
+
+[login]
+provider = 'authhub'
+[login.settings]
+host = 'http://localhost:30081'
+host_inner = 'http://localhost:30081'
+login_api = 'http://localhost:30080/api/auth/login'
+app_id = 'dev-client-id'
+app_secret = 'dev-client-secret'
+
+[fastapi]
+domain = 'localhost'
+
+[security]
+half_key1 = 'dev-half-key-1-change-me'
+half_key2 = 'dev-half-key-2-change-me'
+half_key3 = 'dev-half-key-3-change-me'
+jwt_key = 'dev-jwt-key-change-me'
+
+[embedding]
+type = 'openai'
+endpoint = 'http://localhost:30000/v1'
+api_key = '__LLM_API_KEY__'
+model = 'bge-m3'
+
+[rag]
+rag_service = 'http://localhost:9988'
+
+[mongodb]
+host = 'mongo'
+port = 27017
+user = 'dev'
+password = 'dev'
+database = 'euler_copilot'
+
+[minio]
+endpoint = 'minio:9000'
+access_key = 'minioadmin'
+secret_key = 'minioadmin'
+secure = false
+
+[llm]
+endpoint = 'http://localhost:30000/v1'
+key = '__LLM_API_KEY__'
+model = 'qwen2.5'
+max_tokens = 8192
+temperature = 0.7
+
+[function_call]
+backend = 'ollama'
+endpoint = 'http://host.docker.internal:11434'
+model = 'qwen2.5'
+api_key = '__LLM_API_KEY__'
+max_tokens = 8192
+temperature = 0.7
+
+[check]
+enable = false
+words_list = ''
+
+[extra]
+sql_url = ''
