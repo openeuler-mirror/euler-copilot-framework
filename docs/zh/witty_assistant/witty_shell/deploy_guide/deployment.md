@@ -17,7 +17,7 @@
 
 ### 配置 repo 源
 
-进入 **/etc/yum.repos.d** 中，在最后添加以下的 repo 源：
+进入 **/etc/yum.repos.d** 中，在最后添加以下的 repo 源：（以 2403-LTS-SP3 为例，请根据实际情况修改版本号）
 
 ```bash
 [update-EPOL]
