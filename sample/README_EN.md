@@ -1,3 +1,7 @@
+# semantics
+
+English | [简体中文](./README.md)
+
 The following is an example of the directory structure and content of the **semantics/** subfolder in the local data folder of openEuler Intelligence.
 
 The structure is defined as follows:
