@@ -1,0 +1,20 @@
+label: SCCS 用户手册
+isManual: true
+description: SCCS 上下文压缩与中间数据卸载系统，面向 LLM Agent 的大工具输出压缩、按需恢复与多后端存储
+sections:
+  - label: 介绍
+    href: ./user_guide/introduction.md
+  - label: 使用说明
+    sections:
+      - label: 安装指南
+        href: ./user_guide/installation.md
+      - label: 快速入门
+        href: ./user_guide/quick_start.md
+      - label: Agent 框架接入指南
+        href: ./user_guide/framework_guide.md
+      - label: OpenClaw 插件使用指南
+        href: ./user_guide/openclaw_guide.md
+      - label: 存储后端使用指南
+        href: ./user_guide/storage_guide.md
+      - label: 常见问题
+        href: ./user_guide/faq.md
