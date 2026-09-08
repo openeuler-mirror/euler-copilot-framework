@@ -1,0 +1,20 @@
+label: SCCS User Manual
+isManual: true
+description: SCCS context compression and intermediate-data offloading system, providing large tool-output compression, on-demand restoration, and multi-backend storage for LLM agents
+sections:
+  - label: Introduction
+    href: ./user_guide/introduction.md
+  - label: Usage Instructions
+    sections:
+      - label: Installation Guide
+        href: ./user_guide/installation.md
+      - label: Quick Start
+        href: ./user_guide/quick_start.md
+      - label: Agent Framework Integration Guide
+        href: ./user_guide/framework_guide.md
+      - label: OpenClaw Plugin User Guide
+        href: ./user_guide/openclaw_guide.md
+      - label: Storage Backend User Guide
+        href: ./user_guide/storage_guide.md
+      - label: FAQ
+        href: ./user_guide/faq.md
