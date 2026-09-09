@@ -1,6 +1,6 @@
 label: 智能助手 CLI 用户手册
 isManual: true
-description: Witty Assistant的命令行入口, 提供AI驱动的命令行交互体验
+description: Witty Assistant 命令行入口，基于 opencode 提供 AI 驱动的终端交互体验
 sections:
   - label: 介绍
     href: ./user_guide/introduce.md
@@ -12,6 +12,16 @@ sections:
         href: ./user_guide/user_guide.md
       - label: 使用智能助手 CLI Agent
         href: ./user_guide/agent_introduce.md
+  - label: OpenCode 使用指南
+    sections:
+      - label: OpenCode 介绍
+        href: ./opencode_guide/introduce.md
+      - label: OpenCode 一键部署
+        href: ./opencode_guide/deployment.md
+      - label: OpenCode 使用说明
+        href: ./opencode_guide/user_guide.md
+      - label: OpenCode Agent 介绍
+        href: ./opencode_guide/agent_introduce.md
   - label: 社交软件对接指南
     sections:
       - label: 桥接器介绍
