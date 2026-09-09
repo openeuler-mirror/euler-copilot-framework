@@ -1,25 +1,47 @@
-# Witty OpenCode 安装指南
+# Witty CLI 安装指南
 
-本手册适用于 Witty OpenCode 1.3.17 版本。后续与OpenCode保持同步更新。
+本手册适用于 Witty CLI 3.x。当前最新版本已发布至 **openEuler 24.03 LTS SP3 与 SP4**，RPM 包名为 `witty`。
 
 ## 环境要求
 
-- **操作系统**：openEuler 24.03 LTS SP3 或更高版本
-- **内存**：至少 8GB RAM
-- **存储**：至少 20GB 可用磁盘空间
-- **网络**：稳定的互联网连接（如需离线部署，请提前准备所需资源，详见 FAQ）
+- **操作系统**：openEuler 24.03 LTS SP3 或更高版本（x86_64 / aarch64）
+- **内存**：建议至少 8GB RAM
+- **存储**：建议至少 20GB 可用磁盘空间
+- **网络**：稳定的互联网连接（用于安装与拉取弱依赖；如需离线部署请提前准备）
 - **大模型服务**：
   - 线上：需具备支持工具调用的线上大模型 API 访问权限，例如百炼、DeepSeek Chat、智谱、MiniMax、硅基流动等
   - 本地：支持部署在本地的 LLM 服务，如 llama-server、ollama、vLLM、LM Studio 等，需使用支持工具调用的大模型，例如 Qwen3、DeepSeek 3.2、GLM-4.7、MiniMax M2.1、Kimi K2 等
-- **系统权限**：需具备 sudo 权限，以便安装必要的软件包和依赖项
+- **系统权限**：需具备 sudo 权限，以便安装必要的软件包与依赖项
 
-## 快速开始
+## 依赖仓库与弱依赖说明
 
-### 配置 repo 源
+`witty` 的完整能力依赖若干由 **update / everything / EPOL / EPOL update** 仓库提供的软件包。其中部分为 **弱依赖（Recommends）**，默认会随 `witty` 一起安装。以下为在 openEuler 24.03 LTS 上实际解析到的包来源（已排除测试仓库）：
 
-进入 **/etc/yum.repos.d** 中，在最后添加以下的 repo 源：（以 2403-LTS-SP3 为例，请根据实际情况修改版本号）
+| 软件包 | 来源仓库 | 作用 |
+| ------ | -------- | ---- |
+| `witty` / `witty-builtin-agent` / `witty-agent-loader`（3.x 主包） | **EPOL/update**（SP4）、**update**（SP3） | Witty CLI 主程序、内置 Agent 与托管配置 loader |
+| `opencode` | **update** | opencode CLI，作为 `witty` 的执行后端 |
+| `nodejs >= 20` | **everything** | 运行 opencode 与相关工具所需 |
+| `euler-copilot-rag` / `witty-lite-rag` / `witty-log-detection` | **EPOL** | RAG、经验技能与日志检测能力 |
+| `witty-experience-skill` | **EPOL**（`euler-copilot-rag` 子包） | 经验技能管理服务（skill 核心知识引擎） |
 
-```bash
+因此，除了默认已启用的 `OS` / `update` / `everything` 仓库外，还需要配置 **EPOL（main）** 与 **EPOL update** 仓库，才能解析完整依赖。
+
+## 配置 repo 源
+
+### openEuler 24.03 LTS SP3
+
+在 `/etc/yum.repos.d/` 下创建仓库配置文件（例如 `witty.repo`），加入以下内容：
+
+```ini
+[EPOL]
+name=EPOL
+baseurl=https://repo.openeuler.org/openEuler-24.03-LTS-SP3/EPOL/main/$basearch/
+metadata_expire=1h
+enabled=1
+gpgcheck=1
+gpgkey=http://repo.openeuler.org/openEuler-24.03-LTS-SP3/OS/$basearch/RPM-GPG-KEY-openEuler
+
 [update-EPOL]
 name=update-EPOL
 baseurl=https://repo.openeuler.org/openEuler-24.03-LTS-SP3/EPOL/update/main/$basearch/
@@ -29,298 +51,149 @@ gpgcheck=1
 gpgkey=http://repo.openeuler.org/openEuler-24.03-LTS-SP3/OS/$basearch/RPM-GPG-KEY-openEuler
 ```
 
-### 安装 Witty OpenCode
+### openEuler 24.03 LTS SP4
 
-开始使用前，请先运行以下命令更新系统软件包：
+同理，SP4 将上述路径中的 `openEuler-24.03-LTS-SP3` 替换为 `openEuler-24.03-LTS-SP4`：
+
+```ini
+[EPOL]
+name=EPOL
+baseurl=https://repo.openeuler.org/openEuler-24.03-LTS-SP4/EPOL/main/$basearch/
+metadata_expire=1h
+enabled=1
+gpgcheck=1
+gpgkey=http://repo.openeuler.org/openEuler-24.03-LTS-SP4/OS/$basearch/RPM-GPG-KEY-openEuler
+
+[update-EPOL]
+name=update-EPOL
+baseurl=https://repo.openeuler.org/openEuler-24.03-LTS-SP4/EPOL/update/main/$basearch/
+metadata_expire=1h
+enabled=1
+gpgcheck=1
+gpgkey=http://repo.openeuler.org/openEuler-24.03-LTS-SP4/OS/$basearch/RPM-GPG-KEY-openEuler
+```
+
+> 若您使用了国内镜像源（如华为云、清华镜像），请以实际镜像路径为准。为正确解析完整依赖，请确保以下仓库均已启用：**OS**、**update**、**everything**、**EPOL**、**EPOL/update**。
+>
+> 说明：`opencode` 来自 **update** 仓库、`nodejs` 来自 **everything** 仓库、`euler-copilot-rag`/`witty-lite-rag`/`witty-log-detection` 来自 **EPOL** 仓库；`witty` 主包在 SP3 位于 **update**、在 SP4 位于 **EPOL/update**。
+
+## 安装 Witty CLI
+
+开始使用前，建议先更新软件包缓存与系统软件包：
 
 ```bash
+sudo dnf clean all
+sudo dnf makecache
 sudo dnf update -y
 ```
 
-需手动安装 Witty OpenCode，请执行：
+安装 Witty CLI：
 
 ```bash
-sudo dnf install witty-opencode-base
+sudo dnf install witty
 ```
 
-另外需要安装的知识库、日志检测等插件：
+安装完成后，一键部署即自动完成，`witty` 包会一并安装以下组件：
+
+- `witty`（CLI 主二进制）与 `wittyd`（守护进程），以及 systemd 服务 `wittyd.service`
+- `witty-builtin-agent`：内置智能体、5 个核心 Skill 与 openEuler Portal MCP 配置
+- `witty-agent-loader`：托管配置 loader，负责在 `/etc/opencode/opencode.json` 中聚合生成 opencode 配置
+
+## 验证安装
 
 ```bash
-sudo dnf install euler-copilot-rag
-sudo dnf install witty-lite-rag
-sudo dnf install witty-log-detection
+witty version
 ```
 
-安装完成后输入：**opencode** ，即可进入对话界面：
+输出示例：
 
-![开始界面](./pictures/开始界面.png)
+```text
+version: 3.1.5
+commit: c859a1e
+date: 2026-08-19T08:47:19Z
+```
 
-可以看到左下角两个已经激活的MCP服务；输入 **/skills** ，可以查看到 **skill-creator** 存在；按 **tab** 切换Agent，能看到 **已知问题分析Agent**。
-如果以上都显示成功，那么代表您已经成功安装 **Witty OpenCode**。
-
-### Witty OpenCode模型切换
-
-输入 **ctrl+p** 可以进入 **command** 界面，选择其中 **Switch model**即可切换模型；输入 **ctrl+a** 可以切换提供商，之后输入您的APIKEY即可使用想要的模型。
-
-![切换模型](./pictures/switch-model.png)
-
-这里强烈建议您使用较好的模型替代原本模型。好模型能带来更好的体验效果。
-
-### 配置参数
-
-如果您想更好的使用 **Witty OpenCode** 以及 **已知问题分析Agent**，请按下述操作配置两个 **MCP**。
-
-进入 `/opt/mcp-servers/servers/` 中，对于 **light_rag** ，修改 `~/light_rag/src/config.toml` ，主要为其中 **embedding** 部分添加您的embedding模型服务：
+运行环境诊断，检查配置、server、Shell 集成与终端环境：
 
 ```bash
-# 向量化服务配置
-[embedding]
-type = "openai"
-api_key = ""
-endpoint = ""
-model_name = "text-embedding-v4"
-timeout = 30
-vector_dimension = 1024
-embedding_batch_size = 8
+witty doctor
 ```
 
-对于 **witty_log_detection** ，修改 `~/witty_log_detection/src/common/config.toml` ，主要为其中的 **embedding** 和 **llm** 部分添加模型服务：
+启动交互式 CLI：
 
 ```bash
-# Embedding模型配置
-[EMBEDDING_MODEL]
-EMBEDDING_PROVIDER = "openai"
-EMBEDDING_END_POINT = "https://api.siliconflow.cn/v1/embeddings"
-EMBEDDING_API_KEY = ""
-EMBEDDING_MODEL_NAME = "BAAI/bge-m3"
-EMBEDDING_BATCH_SIZE = 16
-
-# LLM模型配置
-[LLM_MODEL]
-LLM_PROVIDER = "openai"
-LLM_END_POINT = "https://dashscope.aliyuncs.com/compatible-mode/v1"
-LLM_API_KEY = ""
-LLM_MODEL_NAME = "qwen3-max"
-LLM_MAX_TOKENS = 32000
-LLM_BATCH_SIZE = 32
+witty
 ```
 
-若您想更加了解两个MCP相关的配置，可以去源仓库查看：`https://atomgit.com/openeuler/euler-copilot-rag/tree/dev` 
-
-### 其他信息
-
-1. 输入 **ctrl+p** 进入 **command** 的界面中，可以通过 **Switch session** 来切换对话。
-
-2. 可以输入 `@` 来选择你想要的 **Agent**
-
-3. 如果想要修改 **Witty OpenCode** 相关配置，可以去 `/etc/opencode/opencode.json` 中修改，具体修改方式请自行常看相关文档。
-
-4. 所有的 **Skill** 创建在 `/usr/share/witty/opencode/skills` 中。
-
-## 源码部署
-
-源码部署可用于非 **openEuler** 或者非 **witty-opencode** 环境中
-
-所有的代码都在 `https://atomgit.com/openeuler/euler-copilot-rag` 仓库下，主要是其中 light_rag 、witty_log_detection 和 opencode
+在普通 Bash 终端直接输入自然语言即可触发 AI 助手（Shell 集成随 RPM 默认启用）：
 
 ```bash
-git clone -b dev https://atomgit.com/openeuler/euler-copilot-rag.git
+检查系统内存
 ```
 
-### light_rag & log_detection 源码部署
+## 配置大模型与模型切换
 
-#### 基础环境准备
-
-在 openEuler 机器上安装基础工具，并准备源码目录，将代码git clone到相应的目录下：
+连接模型服务商：
 
 ```bash
-sudo dnf install -y python3 python3-pip uv python3-mcp
-sudo yum install -y mesa-libGL 
-# 假设源码根目录在以下路径
-export SRC_ROOT=/path/to/euler-copilot-rag-source
+witty provider connect <provider> --key <api-key>
 ```
 
-#### 安装目录并复制源码
-
-假设mcp部署在 `/opt/mcp-servers/servers/` 下
+进入 REPL 后切换模型：
 
 ```bash
-sudo mkdir -p /opt/mcp-servers/servers/light_rag
-sudo mkdir -p /opt/mcp-servers/servers/witty_log_detection
-
-sudo cp -r "$SRC_ROOT/light_rag/"* /opt/mcp-servers/servers/light_rag/
-sudo cp -r "$SRC_ROOT/witty_log_detection/"* /opt/mcp-servers/servers/witty_log_detection/
-
-sudo find /opt/mcp-servers/servers/light_rag -type d -exec chmod 755 {} \;
-sudo find /opt/mcp-servers/servers/light_rag -type f -exec chmod 644 {} \;
-sudo find /opt/mcp-servers/servers/witty_log_detection -type d -exec chmod 755 {} \;
-sudo find /opt/mcp-servers/servers/witty_log_detection -type f -exec chmod 644 {} \;
+witty
+/model
 ```
 
-#### uv安装子包依赖
+详细说明参见「使用说明」中的 Provider 管理与模型切换章节。
+
+## 配置参数
+
+若需调整配置，请编辑 `/etc/witty/config.toml`（系统级）或 `~/.config/witty/config.toml`（用户级）。完整配置项参见「使用说明」配置章节。
+
+修改 agent / skill / MCP 相关配置后，使 server 重新加载配置：
 
 ```bash
-mkdir /usr/share/witty/opencode
-mkdir /usr/share/witty/opencode/config.d/
-mkdir /usr/share/witty/opencode/agents
-mkdir /usr/share/witty/opencode/agents/known-issue-agent/
-mkdir /usr/share/witty/opencode/skills
-
-sudo uv sync --project /opt/mcp-servers/servers/light_rag/src \
-  --cache-dir /opt/mcp-servers/servers/light_rag/.uv_cache \
-  --index-url https://mirrors.huaweicloud.com/repository/pypi/simple
-
-sudo uv sync --project /opt/mcp-servers/servers/witty_log_detection/src \
-  --cache-dir /opt/mcp-servers/servers/witty_log_detection/.uv_cache \
-  --index-url https://mirrors.huaweicloud.com/repository/pypi/simple
+witty server restart
 ```
 
-#### 启动服务
+## 卸载
 
 ```bash
-sudo cp /opt/mcp-servers/servers/light_rag/light_rag.service /etc/systemd/system/light_rag.service
-sudo cp /opt/mcp-servers/servers/witty_log_detection/witty_log_detection.service /etc/systemd/system/witty_log_detection.service
-
-sudo systemctl daemon-reload
-sudo systemctl enable --now light_rag.service
-sudo systemctl enable --now witty_log_detection.service
+sudo dnf remove witty
 ```
 
-### agents 源码部署
-
-以下源码都在名叫 ‘opencode’ 的文件夹中：
-
-```bash
-sudo install -m 0644 "$SRC_ROOT/opencode/config.d/opencode.json" \
-  /usr/share/witty/opencode/config.d/known-issue-agent.json
-
-sudo install -m 0644 "$SRC_ROOT/opencode/agents/已知问题分析Agent.md" \
-  /usr/share/witty/opencode/agents/known-issue-agent/known-issue-agent.md
-
-sudo cp -a "$SRC_ROOT/opencode/skills/skill-creator" \
-  /usr/share/witty/opencode/skills/
-```
-
-在 `/etc/opencode` 下的 opencode.json 中写入以下代码，若没有，则创建：
-
-```bash
-{
-  "$schema": "https://opencode.ai/config.json",
-  "skills": {
-    "paths": [
-      "/usr/share/witty/opencode/skills"
-    ]
-  },
-  "agent": {
-    "已知问题分析Agent": {
-      "description": "对故障日志进行分析，使用witty_log_detection工具进行分析，使用light_rag工具进行检索，生成分析报告",
-      "prompt": "{file:/usr/share/witty/opencode/agents/known-issue-agent/known-issue-agent.md}",
-      "color": "#00AFFF",
-      "light_rag_*": "allow",
-      "witty_log_detection_*": "allow",
-      "edit": "allow",
-      "bash": {
-        "*": "allow"
-      },
-      "read": {
-        "*": "allow",
-        "*.env": "ask",
-        "*.env.*": "ask"
-      }
-    }
-  },
-  "mcp": {
-    "light_rag": {
-      "type": "remote",
-      "url": "http://localhost:12311/sse",
-      "enabled": true
-    },
-    "witty_log_detection": {
-      "type": "remote",
-      "url": "http://localhost:12144/sse",
-      "enabled": true
-    }
-  }
-}
-```
+卸载后自动移除 `/etc/profile.d/witty.sh` 与 Shell 集成，零残留。
 
 ## 附录
 
-### 其他环境使用 Witty OpenCode
+### 其他环境使用 Witty CLI
 
-可手动下载相应的RPM包并安装使用，可以去该地址下面下载： `https://eulermaker.openeuler.openatom.cn/api/ems5/repositories/witty-builder/`
-
-其中主要的rpm包为以下几个：
-
-```bash
-euler-copilot-rag-0.10.2-3.oe2403sp3.x86_64.rpm
-witty-lite-rag-0.10.2-3.oe2403sp3.x86_64.rpm  
-witty-log-detection-0.10.2-3.oe2403sp3.x86_64.rpm
-witty-opencode-1.3.17-1.oe2403sp3.src.rpm 
-witty-opencode-base-1.3.17-1.oe2403sp3.noarch.rpm
-```
+若需在非 openEuler 或非官方仓库环境手动安装，可通过源码构建或使用 openEuler 构建系统产出的 RPM 包。源码位于 `https://atomgit.com/openeuler/euler-copilot-shell`，构建与打包参见仓库 README 与 `packaging/`。
 
 ### 内网大模型 API 服务
 
-若内网环境中的大模型服务需通过 HTTPS 访问，请确保证书已在系统中正确配置，以避免部署过程中出现证书验证失败的问题。如无法配置有效证书，请在环境变量中添加以下内容以跳过证书验证：
+若内网大模型服务需通过 HTTPS 访问，请确保证书已在系统中正确配置，以避免证书验证失败。如无法配置有效证书，可在环境变量中添加以下内容以跳过证书验证：
 
 ```bash
 export OI_SKIP_SSL_VERIFY=true
 ```
 
-建议将上述命令添加至 `~/.bashrc` 或 `~/.bash_profile` 文件中，以确保每次登录时均设置该环境变量。
-
 ### 本地部署大模型服务
 
-若无可用的大模型服务，可在本地部署一个支持工具调用能力的大模型服务。
-
-若本地设备无 GPU，建议使用激活参数较少的 MoE 模型，例如 Qwen3-30B-A3B，以获得更佳的性能表现。本地部署大模型需要较大的计算资源，建议使用至少具备 32GB 内存和多核 CPU 的服务器或 PC 进行部署。
+若无可用大模型服务，可在本地部署一个支持工具调用能力的大模型服务。若本地设备无 GPU，建议使用激活参数较少的 MoE 模型（如 Qwen3-30B-A3B）；本地部署需要较大计算资源，建议至少 32GB 内存和多核 CPU。
 
 ### FAQ
 
-#### Q1：如何设置安装界面的语言？
+#### Q1：安装后 Shell 直输不生效怎么办？
 
-**A1**：安装界面的默认语言会根据终端的语言环境变量自动选择。可通过设置 `LANG` 环境变量来指定语言，例如：
+**A1**：运行 `witty doctor` 检查 `shell integration`；若未加载，执行 `eval "$(witty init bash)"`；并确认未设置 `WITTY_SHELL_ENABLE=0`。
 
-```bash
-export LANG=zh_CN.UTF-8  # 设置为中文
-export LANG=en_US.UTF-8  # 设置为英文
-```
+#### Q2：提示找不到 `opencode` 或 server 不可达？
 
-#### Q2：部署过程中 pip 包下载缓慢怎么办？
+**A2**：`opencode` 是 `witty` 的弱依赖，确认已安装：`which opencode`。若未安装，执行 `sudo dnf install opencode nodejs`；随后运行 `witty doctor` 诊断，或执行 `witty server restart`。
 
-**A2**：可使用国内 pip 镜像源，例如清华大学的镜像源。通过修改 pip 配置文件来使用清华镜像源：
+#### Q3：EPOL / EPOL update 源无法访问怎么办？
 
-```bash
-mkdir -p ~/.pip
-echo "[global]" > ~/.pip/pip.conf
-echo "index-url = https://pypi.tuna.tsinghua.edu.cn/simple" >> ~/.pip/pip.conf
-```
-
-#### Q3：如无法访问外网，如何获取所需的依赖包？
-
-**A3**：可在有外网的环境中下载所需的依赖包，然后传输至目标环境进行安装。具体步骤如下：
-
-1. 在有外网的环境中，使用以下命令下载所需依赖包：
-
-    ```bash
-    pip download -d /path/to/download/dir <package-name>
-    ```
-
-    请将 `<package-name>` 替换为实际需要下载的包名，`/path/to/download/dir` 替换为实际的下载目录。
-
-2. 将下载的依赖包拷贝到目标环境中。
-
-3. 在目标环境中，使用以下命令安装依赖包：
-
-    ```bash
-    pip install --no-index --find-links=/path/to/download/dir <package-name>
-    ```
-
-    请将 `/path/to/download/dir` 替换为实际的下载目录，`<package-name>` 替换为实际需要安装的包名。
-
-#### Q4：服务器系统版本受限，无法升级到 openEuler 24.03 LTS SP3，怎么办？
-
-**A4**：可尝试在当前系统版本上手动安装所需的软件包和依赖项。由于 openEuler 24.03 LTS 及以上版本均使用内核 6.6 和 Python 3.11，因此只需将 `/etc/os-release` 和 `/etc/openEuler-release` 文件中的版本信息修改为 24.03 LTS SP3 即可。
-
-请注意，此方法需自行准备所需的软件包和依赖项，可能会遇到兼容性问题，建议在测试环境中验证后再应用于生产环境。
+**A3**：确认已正确配置 EPOL 与 EPOL update 仓库，并检查网络与镜像源是否可用。可改用国内镜像源（如华为云镜像的 `mirrors.huaweicloud.com/openeuler/...` 路径）。

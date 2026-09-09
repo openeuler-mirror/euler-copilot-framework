@@ -14,7 +14,7 @@
 
 - 已安装openCode-bridge（参考[openCode Bridge 桥接器安装教程](./bridge_introduce.md)）。
 
-- 已安装openCode和Witty Assistant，并完成基础部署（参考[Witty Assistant 安装教程](../deploy_guide/deployment.md)）。
+- 已安装 witty 与 opencode，并完成基础部署（参考[Witty CLI 安装教程](../deploy_guide/deployment.md)）。
 
 ### 2. 安装飞书CLI（选装，推荐安装）
 
