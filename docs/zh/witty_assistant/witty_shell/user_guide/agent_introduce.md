@@ -141,5 +141,5 @@ Agent 调用 openEuler Portal MCP 的论坛搜索、文档搜索、硬件兼容�
 - **optimize-skill / optimize-wiki**：依据评估结果迭代优化。
 
 > 关于更早一代基于 `witty_log_detection` 与 `light_rag` MCP 服务的「已知问题分析 Agent」能力详情，请参见 [OpenCode Agent 介绍](../opencode_guide/agent_introduce.md)。
-
+>
 > 说明：`experience-skill` 的 `web` 子命令启动的是**经验管理界面**，用于图形化浏览与管理本地经验，并非 Witty 的 Web 前端（Witty 已不再提供 Web 端）。

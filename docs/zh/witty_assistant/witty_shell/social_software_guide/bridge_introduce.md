@@ -86,7 +86,6 @@ export PUPPETEER_SKIP_DOWNLOAD=1
 
 > 说明：使用新版 Witty CLI 时，`witty` 会自动管理 `opencode serve`（默认监听 `127.0.0.1:4096`）。桥接器既可对接该服务，也可通过「配置 OpenCode 启动命令」让桥接器自行拉起 OpenCode。
 
-
 1. 配置 OpenCode 服务 IP 与端口
 ![配置openCode的ip和端口](./pictures/配置openCode的ip和端口.png)
 
