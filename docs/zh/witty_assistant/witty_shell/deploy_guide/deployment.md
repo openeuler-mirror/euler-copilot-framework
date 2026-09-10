@@ -179,7 +179,7 @@ witty server restart
 
 ### 其他环境使用 Witty CLI
 
-若需在非 openEuler 或非官方仓库环境手动安装，可通过源码构建或使用 openEuler 构建系统产出的 RPM 包。源码位于 `https://atomgit.com/openeuler/euler-copilot-shell`，构建与打包参见仓库 README 与 `packaging/`。
+若需在非 openEuler 或非官方仓库环境手动安装，可通过源码构建或使用 openEuler 构建系统产出的 RPM 包。源码位于 `https://atomgit.com/openeuler/euler-copilot-shell/tree/feat/witty-cli`，构建与打包参见仓库 README 与 `packaging/`。
 
 ### 内网大模型 API 服务
 

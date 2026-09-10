@@ -6,12 +6,12 @@
 
 ### Witty 内置 Agent：`witty-builtin-agent`
 
-`witty-builtin-agent` 是 Witty 随 `witty-builtin-agent` 子包提供的默认 primary agent，定义在 `/usr/share/witty/opencode/config.d/witty-builtin-agent.json`（由 loader 合入 `/etc/opencode/opencode.json`）。
+`witty-builtin-agent` 是随 `witty-builtin-agent` 子包提供的默认 primary agent，定义在 `/usr/share/witty/opencode/config.d/witty-builtin-agent.json`，由 loader 合入 `/etc/opencode/opencode.json`。
 
 | 字段 | 值 |
 | ---- | -- |
 | `mode` | `primary` |
-| 描述 | Witty Assistant，提供知识问答、命令查询、故障诊断、方案规划与可视化报告 |
+| 描述 | 提供知识问答、命令查询、故障诊断、方案规划与可视化报告 |
 | 颜色 | `#5F87FF` |
 | 提示词 | `{file:/usr/share/witty/opencode/agents/witty-builtin-agent/witty-builtin-agent.md}` |
 
@@ -55,7 +55,7 @@ Skill 是 OpenCode 的场景化能力包，通过 `skills.paths`（Witty 托管�
 
 ### 经验技能管理：`experience-skill`
 
-`experience-skill` 是 Witty 的核心知识引擎，支持 **Skill**（工作流程技能）与 **Wiki**（资料文档提炼）两类经验的创建、评估、检索、合并与优化。其 CLI 提供 `sync`、`add-experiences`、`list-experiences`、`search-experiences`、`delete-*`、`web` 等子命令（`web` 为经验管理界面，非 Witty 的 Web 前端）。
+`experience-skill` 是 Witty 的核心知识引擎，支持 **Skill**（工作流程技能）与 **Wiki**（资料文档提炼）两类经验的创建、评估、检索、合并与优化。其 CLI 提供 `sync`、`add-experiences`、`list-experiences`、`search-experiences`、`delete-*`、`web` 等子命令（`web` 为经验管理界面）。
 
 ### 诊断 Skill（`witty-diagnosis-agent` 子包）
 

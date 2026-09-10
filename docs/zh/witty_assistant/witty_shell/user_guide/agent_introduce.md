@@ -2,13 +2,13 @@
 
 ## 引言
 
-Witty CLI 开箱即带一个内置智能体 **`witty-builtin-agent`**（Witty Assistant）。该智能体面向 openEuler 操作系统场景，提供知识问答、命令查询、故障诊断、方案规划与可视化报告能力，并以 `experience-skill` 为核心知识引擎、以 openEuler Portal MCP 获取官网实时数据，具备持续学习与经验沉淀能力。
+Witty CLI 开箱即带一个内置智能体 **`witty-builtin-agent`**。该智能体面向 openEuler 操作系统场景，提供知识问答、命令查询、故障诊断、方案规划与可视化报告能力，并以 `experience-skill` 为核心知识引擎、以 openEuler Portal MCP 获取官网实时数据，具备持续学习与经验沉淀能力。
 
 ## 默认智能体
 
 | Agent 名称 | 模式 | 定位 |
 | --------- | ---- | ---- |
-| `witty-builtin-agent` | `primary` | Witty Assistant，提供知识问答、命令查询、故障诊断、方案规划与可视化报告 |
+| `witty-builtin-agent` | `primary` | 提供知识问答、命令查询、故障诊断、方案规划与可视化报告 |
 
 安装 `witty` 后，`witty-builtin-agent` 即作为默认 agent 生效。运行 `witty` 时提示符会显示当前 agent：
 
@@ -49,7 +49,7 @@ witty [witty-builtin-agent] >
 
 智能体通过 openEuler Portal MCP 查询 openEuler 官网实时数据，例如兼容性、CVE、软件包、文档、SIG、Issue/PR 等。相关 token（`OPENEULER_TOKEN`、`GITCODE_TOKEN`、`FORUM_TOKEN`）通过环境变量注入，无需用户手工配置。
 
-> 说明：`witty-diagnosis-agent` 是一个**可选的诊断能力扩展包**（安装后为 opencode 注入诊断类 Skill 与插件），并非独立 agent；其诊断能力会注入到当前 agent 中，可通过 `witty server restart` 使其生效。
+> `witty-diagnosis-agent` 是可选的诊断能力扩展包（为 opencode 注入诊断 Skill 与插件），安装后执行 `witty server restart` 生效。
 
 ## 使用示例
 
@@ -130,7 +130,7 @@ Agent 调用 openEuler Portal MCP 的论坛搜索、文档搜索、硬件兼容�
 | `list-experiences` | 分页列出经验，支持类型/名称/热门过滤 |
 | `search-experiences` | 全文检索经验（基于 SQLite + FTS5） |
 | `delete-by-ids` / `delete-by-source` / `delete-all` | 删除经验 |
-| `web` | 启动经验管理 Web 界面（默认 `http://127.0.0.1:8080`，用于经验的图形化管理） |
+| `web` | 启动经验管理 Web 界面（默认 `http://127.0.0.1:8080`） |
 
 ### Skill / Wiki 管理能力
 
@@ -139,7 +139,3 @@ Agent 调用 openEuler Portal MCP 的论坛搜索、文档搜索、硬件兼容�
 - **find-skill / find-wiki**：结合关键字检索与全文检索快速定位；
 - **merge-skill / merge-wiki**：合并同质内容，剔除重复；
 - **optimize-skill / optimize-wiki**：依据评估结果迭代优化。
-
-> 关于更早一代基于 `witty_log_detection` 与 `light_rag` MCP 服务的「已知问题分析 Agent」能力详情，请参见 [OpenCode Agent 介绍](../opencode_guide/agent_introduce.md)。
->
-> 说明：`experience-skill` 的 `web` 子命令启动的是**经验管理界面**，用于图形化浏览与管理本地经验，并非 Witty 的 Web 前端（Witty 已不再提供 Web 端）。

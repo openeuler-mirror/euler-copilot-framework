@@ -41,7 +41,7 @@ opencode serve --port 4096
 - `POST /session/{id}/message` — 发送消息
 - `GET /event?directory=<cwd>` — SSE 事件流（所有会话共享，需按 sessionID 过滤）
 - `GET /agent`、`GET /provider`、`GET /mcp` — 元信息
-- `GET /doc` — OpenAPI 文档（唯一事实来源）
+- `GET /doc` — OpenAPI 文档
 
 ## 查看与使用 Agent
 
@@ -73,7 +73,7 @@ OpenCode 的 agent 通过 `/etc/opencode/opencode.json`（或用户级 `~/.confi
   "$schema": "https://opencode.ai/config.json",
   "agent": {
     "witty-builtin-agent": {
-      "description": "Witty Assistant",
+      "description": "提供知识问答、命令查询、故障诊断、方案规划与可视化报告",
       "mode": "primary",
       "prompt": "{file:/usr/share/witty/opencode/agents/witty-builtin-agent/witty-builtin-agent.md}",
       "color": "#5F87FF",
@@ -91,7 +91,7 @@ OpenCode 的 agent 通过 `/etc/opencode/opencode.json`（或用户级 `~/.confi
 - `prompt`：角色提示词，支持 `{file:...}` 引用本地文件；
 - `permission`：工具 / 文件 / shell 授权策略，行为 `allow` / `ask` / `deny`。
 
-> 详细字段语义以 [opencode.ai/docs](https://opencode.ai/docs/) 为准。修改 `mode`、`permission` 等字段前务必查阅官方文档，避免凭猜测修改外部配置。
+> 字段语义以 [opencode.ai/docs](https://opencode.ai/docs/) 为准。
 
 ## Skill 使用
 
