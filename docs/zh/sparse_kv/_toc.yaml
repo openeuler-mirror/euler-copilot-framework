@@ -1,0 +1,6 @@
+label: Sparse KV Offload
+isManual: true
+description: 昇腾 A3 上 PD 分离推理与 Sparse KV Offload 部署
+sections:
+  - label: 部署 Sparse KV Offload
+    href: ./deploy_guide/deployment.md

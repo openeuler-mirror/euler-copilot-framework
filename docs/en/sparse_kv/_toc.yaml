@@ -1,0 +1,6 @@
+label: Sparse KV Offload
+isManual: true
+description: Prefill/Decode disaggregated inference with Sparse KV Offload on Ascend A3
+sections:
+  - label: Deploying Sparse KV Offload
+    href: ./deploy_guide/deployment.md
