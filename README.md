@@ -1,5 +1,7 @@
 # openEuler 智能化解决方案
 
+ English | [简体中文](./README.md)
+
 #### 介绍
 
 openEuler智能化解决方案（openEuler Intelligence） 是一个基于openEuler操作系统的大模型应用平台，主要有以下几个核心功能：

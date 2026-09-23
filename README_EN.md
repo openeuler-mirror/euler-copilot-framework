@@ -1,5 +1,7 @@
 # openEuler Intelligence Solution
 
+ English | [简体中文](./README.md)
+
 ## Overview
 
 openEuler Intelligence is a large model application platform based on the openEuler OS. It provides the following core functions:
