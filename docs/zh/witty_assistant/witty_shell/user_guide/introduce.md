@@ -49,7 +49,7 @@ Witty 的整体架构自上而下贯穿**用户接入、运维智能体、运维
 
 Witty CLI 的全部后端交互建立在 `opencode serve` 之上：会话操作走 HTTP API，流式事件走 SSE，权限 / Question 回复走 API，Agent / MCP / Session 元信息也来自 OpenCode。
 
-> 原先通过独立 MCP Server 提供的 RAG 与日志检测能力，在 Witty CLI 中已改为以 **Skill** 形式提供（详见「使用智能助手 CLI Agent」），无需再手工部署独立的 MCP Server。
+> RAG 与日志检测能力以 **Skill** 形式提供（详见[使用智能助手 CLI Agent](./agent_introduce.md)），无需部署独立的 MCP Server。
 
 ## 相关文档
 

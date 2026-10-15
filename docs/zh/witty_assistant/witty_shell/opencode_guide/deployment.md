@@ -50,7 +50,7 @@ opencode --version
   },
   "agent": {
     "witty-builtin-agent": {
-      "description": "Witty Assistant，提供知识问答、命令查询、故障诊断、方案规划与可视化报告",
+      "description": "提供知识问答、命令查询、故障诊断、方案规划与可视化报告",
       "mode": "primary",
       "prompt": "{file:/usr/share/witty/opencode/agents/witty-builtin-agent/witty-builtin-agent.md}",
       "color": "#5F87FF",
@@ -79,7 +79,7 @@ opencode --version
 opencode serve --port 4096
 ```
 
-Witty 默认即通过这种方式连接 OpenCode；在开放了 `server.auto_start = false` 时，用户可手动启动该服务。
+Witty 默认即通过这种方式连接 OpenCode；当 `server.auto_start = false` 时，可手动启动该服务。
 
 ### 交互式 TUI
 
@@ -99,10 +99,10 @@ opencode
 sudo dnf install witty-diagnosis-agent
 ```
 
-安装后需让 OpenCode 重新加载配置：
+安装后查看可用 agent：
 
 ```bash
-opencode agent list     # 确认 agent 可见
+opencode agent list
 ```
 
 ## 附录
