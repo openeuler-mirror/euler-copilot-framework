@@ -1,5 +1,9 @@
 # Witty CLI 安装指南
 
+本指南将带你完成从安装、配置、启动到核心功能使用与故障排查的全流程，详细操作步骤请参见下文，或者观看以下操作视频以快速了解安装步骤。
+
+<video src="https://openeuler-docs.obs.ap-southeast-1.myhuaweicloud.com/video/witty%E7%94%A8%E6%88%B7%E6%8C%87%E5%8D%97%E8%A7%86%E9%A2%91.mp4"></video>
+
 Witty CLI 以 RPM 包 `witty` 的形式提供。在 **openEuler 24.03 LTS SP3 或更高版本**的系统上，按下方说明配置好 `update-EPOL` 仓库后，即可直接通过 DNF 安装使用。
 
 ## 环境要求
