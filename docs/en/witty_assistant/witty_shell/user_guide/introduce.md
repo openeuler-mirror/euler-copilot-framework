@@ -1,51 +1,58 @@
-# Witty Assistant CLI Introduction
+# Witty CLI Introduction
 
-## Overview
+## Product Overview
 
-Witty Assistant CLI (abbreviated as witty shell) is a shell-side tool developed based on the openEuler operating system. Leveraging the core capabilities of large language models, it enables automatic conversion of user natural language requests to tool calls, and presents tool execution results intuitively in natural language form, providing openEuler users with an efficient and convenient operations interaction interface.
+Witty CLI (command `witty`) is the AI assistant command-line entry point for openEuler terminal scenarios, providing natural language operations interaction for the openEuler ecosystem. It ships as a single binary with two interaction entries, **Shell direct input** and **REPL**, streams AI answers in real time over SSE, and uses `opencode serve` as its execution base to provide session, rendering, permission, and display capabilities.
 
-## Architecture Diagram
+With deep integration of LLM capabilities, Witty CLI turns natural language instructions into operations actions, helping users complete system queries, log analysis, fault diagnosis, and solution planning quickly. It lowers the entry barrier for new openEuler users, simplifies operations workflows, and reduces overall operations cost.
 
-![Witty Assistant CLI Architecture Diagram](./pictures/架构图.png)
+## Supported Platforms
 
-## Feature Introduction
+- **Operating System**: openEuler 24.03 LTS SP3 or later (x86_64 / aarch64)
+- **Runtime Dependency**: the `opencode` CLI, installed as a weak dependency of `witty`
+- **Terminal**: Bash ≥ 4.0, required for Shell direct input
 
-The core functions of Witty Assistant CLI consist of four major modules. The responsibilities and implementation logic of each module are as follows:
+## Working Modes
 
-### Automated Deployment Module
+Witty CLI provides two modes that share the same session, rendering, permission, and display core. Only the entry differs:
 
-This module implements one-click deployment of Witty Assistant CLI and its associated components through standardized processes. The specific流程 includes:
+| Entry | User Action | Implementation |
+| ----- | ----------- | -------------- |
+| **Shell direct input** | Type natural language at the regular Bash prompt | Shell Adapter calls `witty ask` |
+| **REPL** | Run `witty` | Starts the interactive REPL over the same core |
 
-- **Interactive Configuration**: Obtains key information such as framework deployment form and LLM basic parameters through user interaction, and automatically writes them to configuration files, ensuring accuracy of deployment parameters;
+Output style, session continuity, and control commands are identical in both modes.
 
-- **Dependency Installation**: Automatically executes deployment scripts to complete the installation of two types of dependencies:
-  - RPM Dependencies: Includes core components such as the Agent scheduling framework, ensuring tool scheduling capabilities;
-  - Python Dependencies: Covers basic libraries supporting Witty Assistant CLI deployment and operation, ensuring completeness of tool functionality.
+## Features
 
-### Message Rendering Module
+- **Shell direct input**: type natural language at the Bash prompt to invoke the AI assistant
+- **REPL**: run `witty` to enter the interactive CLI, prompt `witty [<agent>:<model>] >`
+- **Automatic service management**: manages the `opencode serve` lifecycle, including automatic startup, health checks, idle timeout shutdown, and multi-user isolation
+- **Provider management**: `witty provider list` / `witty provider connect` to connect model services and switch models
+- **Environment diagnostics**: `witty doctor` checks the configuration, server, Shell integration, and terminal environment in one pass
+- **Single-shot query**: `witty ask <prompt>` streams the answer and exits; pipe input is supported
+- **Session management**: restores the session of the current directory automatically; supports `/session list`, `/session continue <id>`, and `/new`
 
-This module focuses on standardized rendering of three types of key messages, aiming to enhance information display readability and user interaction experience:
+## Architecture Overview
 
-- **Text Message Rendering**: Formats summary information after task execution, clearly presenting task results;
+![Witty overall architecture](./pictures/witty_architecture.png)
 
-- **Agent Running Status Rendering**: Displays real-time single-step execution status of Agents, facilitating user monitoring of task progress;
+The Witty architecture spans five layers from top to bottom: **user access, operations agents, operations foundation, intelligent platform, and infrastructure**. It covers both **general computing** (traditional clusters and standalone machines) and **intelligent computing** (super nodes):
 
-- **Prompt Message Rendering**: In non-automatic running mode, standardizes rendering of operation prompt information requiring user confirmation, guiding users through interactions.
+| Layer | Description |
+| ----- | ----------- |
+| **User access** | Intelligent interaction entries (natural language interaction / agent scheduling / intelligent Shell) and customer operations systems; Witty CLI sits in this layer |
+| **Operations agents** | Intelligent O&M, intelligent tuning, intelligent Q&A, and third-party agents, providing fused collection, topology awareness, root cause analysis, and log anomaly detection |
+| **Operations foundation** | Operations LLM / OS domain LLM, operations meta-capabilities, operations knowledge services, and operations intelligent services |
+| **Intelligent platform** | Vector databases (openGauss and others), agent development platform and runtime (xiaoO / OpenCode and others), and heterogeneous converged OS |
+| **Infrastructure** | K + A / K + X computing bases |
 
-### Configuration Loading and Switching Module
+All backend interaction of Witty CLI is built on `opencode serve`: session operations use the HTTP API, streaming events use SSE, permission and question replies use the API, and agent / MCP / session metadata also comes from OpenCode.
 
-This module supports flexible switching of core shell-side configurations to meet usage requirements in different scenarios. Specific switching capabilities include:
+> RAG and log detection capabilities are provided as **Skills**, see [Using the Witty CLI Agent](./agent_introduce.md). No standalone MCP Server is required.
 
-- **Chinese/English Information Switching**: Enables switching between Chinese and English for shell interface display language and Agent output content, adapting to users with different language preferences;
+## Related Documents
 
-- **Model Switching**: Supports quick switching of LLMs used for Agent scheduling, allowing users to select appropriate models based on business requirements;
-
-- **Interaction Mode Switching**: Provides switching functionality for Agent running modes (automatic execution / user manual confirmation execution), balancing efficiency and operational controllability.
-
-### Log Management Module
-
-This module performs standardized log management of key operational information with a time-dimension focus: automatically backs up shell operation logs and Agent execution logs according to preset file sizes, ensuring logs are traceable and manageable, providing data support for problem troubleshooting and operations analysis.
-
-## Value
-
-Leveraging its four core capabilities—one-click deployment, standardized message rendering, flexible configuration switching, and规范化 log management—Witty Assistant CLI creates a natural language operations interaction interface for openEuler users. It effectively lowers the entry barrier for new openEuler users while reducing operational complexity for operations personnel, decreasing overall operations costs, and helping to improve the operational efficiency of the openEuler operating system.
+- [One-Click Deployment](../deploy_guide/deployment.md)
+- [Usage Instructions](./user_guide.md)
+- [Using the Witty CLI Agent](./agent_introduce.md)
