@@ -1,8 +1,6 @@
-# Witty Assistant CLI User Manual
-
 label: Witty Assistant CLI User Guide
 isManual: true
-description: Command-line interface for Witty Assistant, providing AI-driven command-line interaction experience
+description: Witty CLI command-line entry, providing AI-driven terminal interaction based on opencode
 sections:
   - label: Introduction
     href: ./user_guide/introduce.md
@@ -14,3 +12,13 @@ sections:
         href: ./user_guide/user_guide.md
       - label: Using Witty Assistant CLI Agent
         href: ./user_guide/agent_introduce.md
+  - label: OpenCode Guide
+    sections:
+      - label: OpenCode Introduction
+        href: ./opencode_guide/introduce.md
+      - label: OpenCode One-Click Deployment
+        href: ./opencode_guide/deployment.md
+      - label: OpenCode Usage
+        href: ./opencode_guide/user_guide.md
+      - label: OpenCode Agent Introduction
+        href: ./opencode_guide/agent_introduce.md

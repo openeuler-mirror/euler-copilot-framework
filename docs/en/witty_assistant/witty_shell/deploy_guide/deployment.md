@@ -1,214 +1,194 @@
-# Witty Assistant CLI Installation Guide
+# Witty CLI Installation Guide
 
-This manual applies to Witty Assistant version 2.0.0.
+This guide covers the full process of installation, configuration, startup, core feature usage, and troubleshooting. Follow the steps below, or watch the video for a quick overview.
+
+<video src="https://openeuler-docs.obs.ap-southeast-1.myhuaweicloud.com/video/witty%E7%94%A8%E6%88%B7%E6%8C%87%E5%8D%97%E8%A7%86%E9%A2%91.mp4"></video>
+
+Witty CLI is provided as the RPM package `witty`. On **openEuler 24.03 LTS SP3 or later**, configure the `update-EPOL` repository as described below, then install it directly with DNF.
 
 ## Environment Requirements
 
-- **Operating System**: openEuler 24.03 LTS SP3 or higher
+- **Operating System**: openEuler 24.03 LTS SP3 or later (x86_64 / aarch64)
 - **Memory**: At least 8GB RAM
 - **Storage**: At least 20GB free disk space
-- **Network**: Stable internet connection (for offline deployment, please prepare required resources in advance, see FAQ for details)
-- **LLM Services**:
-  - Online: Requires access to online LLM APIs that support tool calling, such as Alibaba Cloud Model Studio, DeepSeek Chat, GLM, MiniMax, SiliconFlow, etc.
-  - Local: Supports locally deployed LLM services such as llama-server, ollama, vLLM, LM Studio, etc., requiring LLMs that support tool calling, such as Qwen3, DeepSeek 3.2, GLM-4.7, MiniMax M2.1, Kimi K2, etc.
-- **System Permissions**: Requires sudo privileges to install necessary software packages and dependencies
+- **Network**: Stable internet connection, used to install packages and pull weak dependencies; for offline deployment, prepare the required resources in advance
+- **LLM Service**:
+  - Online: Requires access to an LLM API that supports tool calls (Tool Calls / Function Calling)
+  - Local: Supports local LLM services with an OpenAI-compatible interface, such as llama-server, ollama, vLLM, and LM Studio; the model in use must also support tool calls
+  - Available providers can be listed with `witty provider list`; the models available depend on the current model list of the selected provider, see `/model` in the REPL
+- **System Permissions**: sudo privileges are required to install the required packages and dependencies
 
-## Quick Start
+## Dependency Repositories
 
-### Installing Witty Assistant
+The full capabilities of `witty` depend on packages provided by the **update / everything / EPOL / EPOL update** repositories. Some of them are **weak dependencies (Recommends)** and are installed together with `witty` by default. The following package sources were resolved on openEuler 24.03 LTS, excluding test repositories:
 
-Witty Assistant is pre-installed in the openEuler 24.03 LTS SP3 standard image. Before using, please run the following command to update system packages:
+| Package | Source Repository | Purpose |
+| ------- | ----------------- | ------- |
+| `witty` / `witty-builtin-agent` / `witty-agent-loader` | **EPOL/update** (SP4), **update** (SP3) | Witty CLI main program, built-in Agent, and managed configuration loader |
+| `opencode` | **update** | opencode CLI, the execution backend of `witty` |
+| `nodejs >= 20` | **everything** | Required to run opencode and related tools |
+| `euler-copilot-rag` / `witty-lite-rag` / `witty-log-detection` | **EPOL** | RAG, experience skill, and log detection capabilities |
+| `witty-experience-skill` | **EPOL** (`euler-copilot-rag` subpackage) | Experience skill management service, the skill knowledge engine |
+
+## Configuring the update-EPOL Repository
+
+**EPOL (main)** is already included in the default repository configuration (`/etc/yum.repos.d/openEuler.repo`) and usually requires no extra configuration. Confirm that it is enabled:
 
 ```bash
+dnf repolist | grep -i epol
+```
+
+**update-EPOL** must be added separately. The script below reads the current system version and generates the corresponding repository configuration, so no version number needs to be specified manually. It applies to SP3, SP4, and later versions:
+
+```bash
+VER=$(sed -nE 's/^VERSION="([0-9.]+) \(([^)]+)\)"/\1-\2/p' /etc/os-release)   # for example 24.03-LTS-SP4
+
+sudo tee /etc/yum.repos.d/update-EPOL.repo >/dev/null <<EOF
+[update-EPOL]
+name=update-EPOL
+baseurl=https://repo.openeuler.org/openEuler-${VER}/EPOL/update/main/\$basearch/
+metadata_expire=1h
+enabled=1
+gpgcheck=1
+gpgkey=http://repo.openeuler.org/openEuler-${VER}/OS/\$basearch/RPM-GPG-KEY-openEuler
+EOF
+
+sudo dnf makecache
+```
+
+> If you use a regional mirror, such as Huawei Cloud or Tsinghua mirror, replace `repo.openeuler.org` above with the mirror address, and confirm that the `OS` / `update` / `everything` repositories are available.
+
+## Installing Witty CLI
+
+Update the package cache and system packages first:
+
+```bash
+sudo dnf clean all
+sudo dnf makecache
 sudo dnf update -y
 ```
 
-To manually install Witty Assistant, execute:
+Install Witty CLI:
 
 ```bash
-sudo dnf install -y witty-assistant
+sudo dnf install witty
 ```
 
-### Initializing Witty Assistant
+The following components are installed together with `witty`:
+
+- `witty` (main CLI binary), `wittyd` (daemon), and the systemd service `wittyd.service`
+- `witty-builtin-agent`: built-in agent, 5 core Skills, and the openEuler Portal MCP configuration
+- `witty-agent-loader`: managed configuration loader that aggregates the opencode configuration in `/etc/opencode/opencode.json`
+
+## Verifying the Installation
 
 ```bash
-sudo witty init
+witty version
 ```
 
-![Choose to connect to existing service or deploy new service](./pictures/witty-deploy-01-welcome.png)
+Example output:
 
-The process of deploying a new service involves installing RPM packages. Please ensure you execute the command with a user having administrator privileges.
+```text
+version: 3.1.5
+commit: c859a1e
+date: 2026-08-19T08:47:19Z
+```
 
-> [!NOTE]Note:
->
-> The interface style of the command-line client may vary depending on terminal compatibility. It is recommended to use a terminal emulator supporting 256 colors or more for the best experience. The examples in this document are based on connecting to openEuler via SSH through the Windows 11 built-in terminal.
+Run environment diagnostics to check the configuration, server, Shell integration, and terminal environment:
 
-### Choosing to Deploy a New Service
+```bash
+witty doctor
+```
 
-Select "Deploy New Service" on the welcome screen, and Witty Assistant will perform an environment check.
+Start the interactive CLI, or type natural language directly in a regular Bash terminal. Shell integration is enabled by default with the RPM:
 
-![Select Deploy New Service](./pictures/witty-deploy-02-env-check.png)
+```bash
+witty
+```
 
-Select "Continue Configuration" to enter the parameter configuration interface.
+```bash
+check system memory
+```
 
-### Configuring Parameters
+## Configuring the LLM and Switching Models
 
-In the parameter configuration interface, please set the following parameters according to your actual situation:
+Connect a model provider:
 
-![LLM Configuration Tab](./pictures/witty-deploy-03-llm-tab.png)
+```bash
+witty provider connect <provider> --key <api-key>
+```
 
-Configure the LLM service parameters in sequence:
+List available providers with `witty provider list`. Switch models in the REPL:
 
-- **API Endpoint**: Enter the API address of the online or local LLM service
-- **API Key**: Enter the API Key or Token as required by the selected LLM service
-- **Model Name**: Select the LLM to use
+```bash
+witty
+/model
+```
 
-Please ensure the selected LLM supports the tool calling feature; otherwise, the agent will not function properly.
+See the Provider management and model switching sections in the usage guide for details.
 
-![Fill in LLM information](./pictures/witty-deploy-04-llm-fill-in.png)
+## Configuration Parameters
 
-**Embedding Model Configuration:**
+To adjust the configuration, edit `/etc/witty/config.toml` (system level) or `~/.config/witty/config.toml` (user level). See the configuration section of the usage guide for all available items.
 
-Switch to the "Embedding Configuration" tab and fill in the Embedding-related parameters:
+Reload the configuration after changing agent / skill / MCP settings:
 
-![Embedding Configuration Tab](./pictures/witty-deploy-05-embd-tab.png)
+```bash
+witty server restart
+```
 
-![Fill in Embedding information](./pictures/witty-deploy-06-embd-fill-in.png)
+## Uninstalling
 
-Supported Embedding endpoint formats include OpenAI-compatible format and TEI format. Please fill in according to the actual situation.
+```bash
+sudo dnf remove witty
+```
 
-### Starting Deployment
+Uninstallation removes `/etc/profile.d/witty.sh` and the Shell integration, leaving no residual files.
 
-After completing the LLM configuration, click the "Start Deployment" button below to initiate the deployment process.
+## FAQ and Troubleshooting
 
-![Start Deployment](./pictures/witty-deploy-07-start.png)
+### Shell direct input does not work after installation
 
-![Deployment in Progress](./pictures/witty-deploy-08-ing.png)
+Run `witty doctor` and check the `shell integration` item. If it reports not loaded, enable it manually:
 
-The deployment process may take a considerable amount of time; please be patient. Upon completion, the system will display a success message.
+```bash
+eval "$(witty init bash)"
+```
 
-![Deployment Complete](./pictures/witty-deploy-09-finish.png)
+Also confirm that `WITTY_SHELL_ENABLE=0` is not set.
 
-After the lightweight deployment mode is complete, initialized agents and automatically configured default agents will be displayed.
+### `opencode` not found or server unreachable
 
-### Other Configurations
+`opencode` is a weak dependency of `witty`. Check whether it is installed:
 
-After deployment, you can perform the following configurations:
+```bash
+which opencode
+```
 
-- **Set Default Agent** (applicable only to sysAgent backend):
+If it is missing, run `sudo dnf install opencode nodejs`, then `witty doctor` for diagnostics, or `witty server restart`.
 
-  ```bash
-  witty set-default agent
-  ```
+### Dependency resolution failure / `update-EPOL` unavailable
 
-- **Manage LLM Configuration** (requires administrator privileges, applicable only to sysAgent backend):
+Confirm that `update-EPOL` is configured as described above, then run `sudo dnf makecache` to refresh the cache. If you use an intranet or regional mirror, check the mirror address and network connectivity.
 
-  ```bash
-  sudo witty llm
-  ```
+### Configuration not effective after installing or updating agent / skill / MCP
 
-- **View Logs**:
+Reload the configuration:
 
-  ```bash
-  witty logs
-  ```
-
-- **Set Log Level**:
-
-  ```bash
-  witty set-default log-level INFO
-  ```
+```bash
+witty server restart
+```
 
 ## Appendix
 
-### Using LLM Services in Offline Environments
+### Using Witty CLI in other environments
 
-#### Intranet LLM API Services
+To install manually on systems other than openEuler or outside the official repositories, build from source or use the RPM package produced by the openEuler build system. The source is at `https://atomgit.com/openeuler/euler-copilot-shell/tree/feat/witty-cli`; see the repository README and `packaging/` for build and packaging instructions.
 
-If the LLM service in the intranet environment needs to be accessed via HTTPS, please ensure the certificate is correctly configured in the system to avoid certificate verification failures during deployment. If a valid certificate cannot be configured, add the following to environment variables to skip certificate verification:
+### Intranet LLM API service
 
-```bash
-export OI_SKIP_SSL_VERIFY=true
-```
+If the intranet LLM service is provided over HTTPS, make sure its certificate is trusted by the system, for example by importing the enterprise intranet CA certificate, so that certificate verification does not cause call failures.
 
-It is recommended to add the above command to the `~/.bashrc` or `~/.bash_profile` file to ensure this environment variable is set with each login.
+### Local LLM service
 
-#### Locally Deploying LLM Services
-
-If no LLM service is available, you can deploy a local LLM service that supports the tool calling capability. sysAgent supports the standard OpenAI API (v1/chat/completions).
-
-If the local device does not have a GPU, it is recommended to use MoE models with fewer activated parameters, such as Qwen3-30B-A3B, for better performance. Locally deploying LLMs requires significant computing resources; it is recommended to use a server or PC with at least 32GB of memory and a multi-core CPU for deployment.
-
-#### Configuring Proxy for sysAgent
-
-If the intranet environment needs to access LLM services through a proxy server, set the following in the `sysagent` service file (`/etc/systemd/system/sysagent.service`):
-
-```bash
-[Service]
-Environment="HTTP_PROXY=http://<proxy-server>:<port>"
-Environment="HTTPS_PROXY=http://<proxy-server>:<port>"
-Environment="NO_PROXY=localhost,127.0.0.1"
-```
-
-Replace `<proxy-server>` and `<port>` with the actual proxy server address and port number. After saving the file, execute the following commands to reload the service configuration and restart the `sysagent` service:
-
-```bash
-sudo systemctl daemon-reload
-sudo systemctl restart sysagent
-```
-
-### FAQ
-
-#### Q1: How to set the language of the installation interface?
-
-**A1**: The default language of the installation interface is automatically selected based on the terminal's language environment variables. You can specify the language by setting the `LANG` environment variable, for example:
-
-```bash
-export LANG=zh_CN.UTF-8  # Set to Chinese
-export LANG=en_US.UTF-8  # Set to English
-```
-
-After deployment, if you need to change the interface language, use the following command in the command line:
-
-```bash
-witty set-default locale zh_CN  # Switch to Chinese
-witty set-default locale en_US  # Switch to English
-```
-
-#### Q2: What should I do if pip package downloads are slow during deployment?
-
-**A2**: You can use domestic pip mirror sources, such as Tsinghua University's mirror source. Modify the pip configuration file to use the Tsinghua mirror source:
-
-```bash
-mkdir -p ~/.pip
-echo "[global]" > ~/.pip/pip.conf
-echo "index-url = https://pypi.tuna.tsinghua.edu.cn/simple" >> ~/.pip/pip.conf
-```
-
-#### Q3: How can I obtain required dependency packages if I cannot access the external network?
-
-**A3**: You can download the required dependency packages in an environment with external network access, then transfer them to the target environment for installation. The specific steps are as follows:
-
-1. In an environment with external network access, use the following command to download the required dependency packages:
-
-    ```bash
-    pip download -d /path/to/download/dir <package-name>
-    ```
-
-    Replace `<package-name>` with the actual package name you need to download, and `/path/to/download/dir` with the actual download directory.
-
-2. Copy the downloaded dependency packages to the target environment.
-
-3. In the target environment, use the following command to install the dependency packages:
-
-    ```bash
-    pip install --no-index --find-links=/path/to/download/dir <package-name>
-    ```
-
-    Replace `/path/to/download/dir` with the actual download directory, and `<package-name>` with the actual package name you need to install.
-
-#### Q4: The server system version is restricted and cannot be upgraded to openEuler 24.03 LTS SP3. What should I do?
-
-**A4**: You can try to manually install the required software packages and dependencies on the current system version. Since openEuler 24.03 LTS and above use kernel 6.6 and Python 3.11, you only need to modify the version information in the `/etc/os-release` and `/etc/openEuler-release` files to 24.03 LTS SP3.
-
-Please note that this method requires you to prepare the necessary software packages and dependencies yourself and may encounter compatibility issues. It is recommended to verify in a test environment before applying to the production environment.
+If no LLM service is available, deploy a local LLM service that supports tool calls. If the local device has no GPU, use a MoE model with fewer activated parameters. Local deployment requires substantial computing resources; at least 32GB of memory and a multi-core CPU are recommended.
