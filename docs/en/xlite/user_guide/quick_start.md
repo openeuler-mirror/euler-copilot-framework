@@ -26,6 +26,7 @@ docker run --rm \
   --device /dev/davinci_manager \
   --device /dev/devmm_svm \
   --device /dev/hisi_hdc \
+  --shm-size=64g \
   -v /usr/local/dcmi:/usr/local/dcmi \
   -v /usr/local/bin/npu-smi:/usr/local/bin/npu-smi \
   -v /usr/local/Ascend/driver/lib64/:/usr/local/Ascend/driver/lib64/ \
@@ -34,6 +35,8 @@ docker run --rm \
   -p 8000:8000 \
   --entrypoint bash -it $IMAGE
 ```
+
+`--shm-size=64g`: vLLM multi-process tensor parallelism transfers data via shared memory (`/dev/shm`); the default container limit (64M) is too small and can cause startup failures. `--ipc=host` is an alternative.
 
 Verify the software stack inside the container:
 
@@ -46,7 +49,7 @@ python3 -c "import os; print('XLITE_SPARSE_MLA =', os.environ.get('XLITE_SPARSE_
 
 ## Quick Start 3: Deploying GLM-5.3-Flash with xlite and Core Isolation
 
-The image entrypoint is `/workdir/msboost/start.sh`, with a default command of `up`. Running `docker run` directly (with the same mounts as Quick Start 2) executes the complete validated workflow:
+The image entrypoint is `/workdir/msboost/start.sh`, with a default command of `up`. Running `docker run` directly (same mounts as Quick Start 2; `--device` must explicitly map all 8 NPUs) executes the complete validated workflow:
 
 1. Start `vllm serve` in the background — TP8/DP1/EP8, xlite full mode, `--enforce-eager`, sleep mode (time-division NPU memory reuse) enabled, speculative decoding disabled;
 2. Poll `/health` until the service is ready;
@@ -54,7 +57,15 @@ The image entrypoint is `/workdir/msboost/start.sh`, with a default command of `
 
 ```bash
 docker run -d --name xlite \
-  --device /dev/davinci0 ... \
+  --device /dev/davinci0 \
+  --device /dev/davinci1 \
+  --device /dev/davinci2 \
+  --device /dev/davinci3 \
+  --device /dev/davinci4 \
+  --device /dev/davinci5 \
+  --device /dev/davinci6 \
+  --device /dev/davinci7 \
+  --shm-size=64g \
   -v /usr/local/Ascend/driver/lib64/:/usr/local/Ascend/driver/lib64/ \
   -v /data1/models:/data1/models:ro \
   -p 8000:8000 \
@@ -73,7 +84,7 @@ Subcommands — appended after `docker run ... $IMAGE`:
 
 You can override behavior via environment variables: `MODEL_PATH`, `PORT`, `TP_SIZE`, `HEALTH_TIMEOUT`, `RESULT_DIR`, `RUN_ID`, `ASCEND_RT_VISIBLE_DEVICES`, `ENABLE_SLEEP_MODE`. The exact `vllm serve` launch arguments are located in `/workdir/msboost/start.sh` inside the image.
 
-Deployment is pinned to 8 cards by default: the startup script exports `ASCEND_RT_VISIBLE_DEVICES=0,1,2,3,4,5,6,7` and runs `--tensor-parallel-size 8`, so the image assumes a full 8-NPU A2 server. On smaller nodes, override both `ASCEND_RT_VISIBLE_DEVICES` and `TP_SIZE` (for example, `2`); the msboost affinity scheduling scheme remains hard-coded for a TP8 process layout and is skipped automatically when `TP_SIZE != 8`.
+Deployment is pinned to 8 cards by default: the startup script exports `ASCEND_RT_VISIBLE_DEVICES=0,1,2,3,4,5,6,7` and runs `--tensor-parallel-size 8`, so the image assumes a full 8-NPU A2 server and the `docker run` command must map all 8 `/dev/davinci*` devices. On nodes with fewer cards, shrink the `--device` mappings accordingly and override both `ASCEND_RT_VISIBLE_DEVICES` and `TP_SIZE` (for example, `2`); the msboost affinity scheduling scheme remains hard-coded for a TP8 process layout and is skipped automatically when `TP_SIZE != 8`.
 
 Sleep mode (time-division NPU memory reuse) is on by default: `start.sh` launches `vllm serve` with `--enable-sleep-mode` and sets `VLLM_SERVER_DEV_MODE=1` (set `ENABLE_SLEEP_MODE=0` to disable). While serving, release NPU memory for other workloads and resume later via the dev-mode endpoints:
 
@@ -97,9 +108,43 @@ Expected affinity after running `up` on a 192-core A2 server:
 
 After scheduling completes, vLLM's memory pages are migrated to the target NUMA nodes (`migratepages`), and `kernel.numa_balancing` is disabled; the kernel keeps this affinity after the script exits. Service logs and PIDs are stored in `/workspace/bench_results/<RUN_ID>/`.
 
+### Starting vLLM Manually Inside the Container
+
+`start.sh` exposes only the fixed arguments and environment variables listed above; it does not pass through arbitrary `vllm serve` arguments (such as `--additional-config` or `--speculative-config`). To change the launch arguments, run `vllm serve` manually inside the container — the command below matches the validated launch arguments:
+
+```bash
+export MODEL_PATH=/data1/models/GLM-5.3-Flash-w8a8
+export ASCEND_RT_VISIBLE_DEVICES=0,1,2,3,4,5,6,7
+export VLLM_SERVER_DEV_MODE=1   # expose the /sleep /wake_up admin endpoints
+
+vllm serve "$MODEL_PATH" \
+    --host 0.0.0.0 \
+    --port 8000 \
+    --served-model-name glm \
+    --data-parallel-size 1 \
+    --tensor-parallel-size 8 \
+    --enable-expert-parallel \
+    --enforce-eager \
+    --seed 1024 \
+    --quantization ascend \
+    --trust-remote-code \
+    --max-model-len 81920 \
+    --max-num-seqs 64 \
+    --max-num-batched-tokens 8192 \
+    --gpu-memory-utilization 0.92 \
+    --kv-cache-dtype bfloat16 \
+    --block-size 128 \
+    --enable-chunked-prefill \
+    --async-scheduling \
+    --enable-sleep-mode \
+    --api-server-count 1 \
+    --additional-config '{"xlite_graph_config":{"enabled":true,"full_mode":true}}'
+```
+
+`--additional-config` enables xlite full mode and must be passed explicitly on manual startup, otherwise xlite stays off. To disable sleep mode, drop `--enable-sleep-mode` and `VLLM_SERVER_DEV_MODE`.
+
 Notes:
 
-- Do not add `--speculative-config` for MTP. The validated benchmark stack does not enable MTP.
-- `--additional-config '{"xlite_graph_config":{"enabled":true,"full_mode":true}}'` enables xlite model execution; the image does not enable this configuration implicitly.
+- `--additional-config '{"xlite_graph_config":{"enabled":true,"full_mode":true}}'` enables xlite model execution. The entrypoint `start.sh` already passes this argument, so the `up` flow above runs in xlite full mode; vLLM never enables it implicitly — when running `vllm serve` by hand, add it explicitly (see the example below).
 - The image sets `XLITE_SPARSE_MLA=1`. Setting it to `0` makes GLM-5 sparse MLA take the `flash_mla_v2` path.
 - For short contexts or non-GLM-5 models, start without `xlite_graph_config` first, and enable xlite once the model runs correctly in its native path.

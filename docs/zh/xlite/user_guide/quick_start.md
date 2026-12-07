@@ -26,6 +26,7 @@ docker run --rm \
   --device /dev/davinci_manager \
   --device /dev/devmm_svm \
   --device /dev/hisi_hdc \
+  --shm-size=64g \
   -v /usr/local/dcmi:/usr/local/dcmi \
   -v /usr/local/bin/npu-smi:/usr/local/bin/npu-smi \
   -v /usr/local/Ascend/driver/lib64/:/usr/local/Ascend/driver/lib64/ \
@@ -34,6 +35,8 @@ docker run --rm \
   -p 8000:8000 \
   --entrypoint bash -it $IMAGE
 ```
+
+`--shm-size=64g`:vLLM 多进程张量并行通过共享内存(`/dev/shm`)传输数据,容器默认共享内存(64M)不足会导致启动失败;也可改用 `--ipc=host`。
 
 在容器内验证软件栈:
 
@@ -46,7 +49,7 @@ python3 -c "import os; print('XLITE_SPARSE_MLA =', os.environ.get('XLITE_SPARSE_
 
 ## 快速开始 3:使用 xlite 与核隔离部署 GLM-5.3-Flash
 
-镜像入口点为 `/workdir/msboost/start.sh`,默认命令为 `up`。直接执行 `docker run`(挂载与快速开始 2 相同)即可运行完整的已验证流程:
+镜像入口点为 `/workdir/msboost/start.sh`,默认命令为 `up`。直接执行 `docker run`(挂载与快速开始 2 相同,`--device` 需显式挂载全部 8 张 NPU)即可运行完整的已验证流程:
 
 1. 在后台启动 `vllm serve` — TP8/DP1/EP8,xlite full 模式,`--enforce-eager`,默认开启 sleep mode 时分复用,不启用投机解码;
 2. 轮询 `/health` 直至服务就绪;
@@ -54,7 +57,15 @@ python3 -c "import os; print('XLITE_SPARSE_MLA =', os.environ.get('XLITE_SPARSE_
 
 ```bash
 docker run -d --name xlite \
-  --device /dev/davinci0 ... \
+  --device /dev/davinci0 \
+  --device /dev/davinci1 \
+  --device /dev/davinci2 \
+  --device /dev/davinci3 \
+  --device /dev/davinci4 \
+  --device /dev/davinci5 \
+  --device /dev/davinci6 \
+  --device /dev/davinci7 \
+  --shm-size=64g \
   -v /usr/local/Ascend/driver/lib64/:/usr/local/Ascend/driver/lib64/ \
   -v /data1/models:/data1/models:ro \
   -p 8000:8000 \
@@ -73,7 +84,7 @@ docker run -d --name xlite \
 
 可通过环境变量覆盖:`MODEL_PATH`、`PORT`、`TP_SIZE`、`HEALTH_TIMEOUT`、`RESULT_DIR`、`RUN_ID`、`ASCEND_RT_VISIBLE_DEVICES`、`ENABLE_SLEEP_MODE`。具体的 `vllm serve` 启动参数位于镜像内的 `/workdir/msboost/start.sh`。
 
-部署默认固定使用 8 卡:启动脚本导出 `ASCEND_RT_VISIBLE_DEVICES=0,1,2,3,4,5,6,7` 并运行 `--tensor-parallel-size 8`,因此镜像假定节点为完整的 8 NPU A2 服务器。在较小规模的节点上,请同时覆盖 `ASCEND_RT_VISIBLE_DEVICES` 与 `TP_SIZE`(例如 `2`);msboost 亲和性调度方案仍硬编码为 TP8 进程布局,当 `TP_SIZE != 8` 时会自动跳过。
+部署默认固定使用 8 卡:启动脚本导出 `ASCEND_RT_VISIBLE_DEVICES=0,1,2,3,4,5,6,7` 并运行 `--tensor-parallel-size 8`,因此镜像假定节点为完整的 8 NPU A2 服务器,`docker run` 需挂载全部 8 个 `/dev/davinci*` 设备。在卡数不足的节点上,需同步缩减 `--device` 映射,并覆盖 `ASCEND_RT_VISIBLE_DEVICES` 与 `TP_SIZE`(例如 `2`);msboost 亲和性调度方案仍硬编码为 TP8 进程布局,当 `TP_SIZE != 8` 时会自动跳过。
 
 sleep mode(时分复用)默认开启:`start.sh` 以 `--enable-sleep-mode` 启动 `vllm serve` 并设置 `VLLM_SERVER_DEV_MODE=1` 暴露管理端点(设 `ENABLE_SLEEP_MODE=0` 可关闭)。服务运行期间可通过管理端点释放 NPU 显存供其他任务使用,之后再唤醒恢复:
 
@@ -97,9 +108,43 @@ level 1 将权重保留在主机内存,唤醒快,适合同一模型反复时分�
 
 调度完成后,vLLM 的内存页会迁移到目标 NUMA 节点(`migratepages`),并禁用 `kernel.numa_balancing`;脚本退出后内核会保持该绑核状态。服务日志与进程号保存在 `/workspace/bench_results/<RUN_ID>/` 中。
 
+### 在容器内手动启动 vLLM
+
+`start.sh` 仅提供上文列出的固定参数与环境变量,不支持透传任意 `vllm serve` 参数(如 `--additional-config`、`--speculative-config`)。如需调整启动参数,请在容器内手动执行 `vllm serve`,以下命令与经验证的启动参数一致:
+
+```bash
+export MODEL_PATH=/data1/models/GLM-5.3-Flash-w8a8
+export ASCEND_RT_VISIBLE_DEVICES=0,1,2,3,4,5,6,7
+export VLLM_SERVER_DEV_MODE=1   # 暴露 /sleep /wake_up 管理端点
+
+vllm serve "$MODEL_PATH" \
+    --host 0.0.0.0 \
+    --port 8000 \
+    --served-model-name glm \
+    --data-parallel-size 1 \
+    --tensor-parallel-size 8 \
+    --enable-expert-parallel \
+    --enforce-eager \
+    --seed 1024 \
+    --quantization ascend \
+    --trust-remote-code \
+    --max-model-len 81920 \
+    --max-num-seqs 64 \
+    --max-num-batched-tokens 8192 \
+    --gpu-memory-utilization 0.92 \
+    --kv-cache-dtype bfloat16 \
+    --block-size 128 \
+    --enable-chunked-prefill \
+    --async-scheduling \
+    --enable-sleep-mode \
+    --api-server-count 1 \
+    --additional-config '{"xlite_graph_config":{"enabled":true,"full_mode":true}}'
+```
+
+`--additional-config` 开启 xlite full 模式,手动启动时必须显式携带,否则 xlite 不会生效。不需要时分复用时,去掉 `--enable-sleep-mode` 与 `VLLM_SERVER_DEV_MODE` 即可。
+
 注意事项:
 
-- 请勿为 MTP 添加 `--speculative-config`。经验证的基准测试栈未启用 MTP。
-- `--additional-config '{"xlite_graph_config":{"enabled":true,"full_mode":true}}'` 用于开启 xlite 模型执行;镜像不会隐式启用该配置。
+- `--additional-config '{"xlite_graph_config":{"enabled":true,"full_mode":true}}'` 用于开启 xlite 模型执行。入口脚本 `start.sh` 已默认携带该参数,上文 `up` 流程即运行于 xlite full 模式;但 vLLM 不会隐式启用该配置,手动执行 `vllm serve` 时必须显式添加(见下文示例)。
 - 镜像设置了 `XLITE_SPARSE_MLA=1`。将其设为 `0` 会使 GLM-5 稀疏 MLA 改走 `flash_mla_v2` 路径。
 - 对于短上下文或非 GLM-5 模型,建议先不带 `xlite_graph_config` 启动,待模型原生运行正常后再启用 xlite。
