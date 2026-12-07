@@ -1,0 +1,12 @@
+label: xlite 容器镜像使用指南
+isManual: true
+description: 面向 Atlas A2 / Ascend 910B 的 xlite 昇腾容器镜像:软件栈版本与使用方法
+sections:
+  - label: 介绍
+    href: ./user_guide/introduction.md
+  - label: 使用说明
+    sections:
+      - label: 快速入门
+        href: ./user_guide/quick_start.md
+      - label: 常见问题
+        href: ./user_guide/faq.md

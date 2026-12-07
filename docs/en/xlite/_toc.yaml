@@ -1,0 +1,12 @@
+label: xlite Container Image User Guide
+isManual: true
+description: xlite Ascend container image for Atlas A2 / Ascend 910B - software stack versions and usage
+sections:
+  - label: Introduction
+    href: ./user_guide/introduction.md
+  - label: Usage Instructions
+    sections:
+      - label: Quick Start
+        href: ./user_guide/quick_start.md
+      - label: FAQ
+        href: ./user_guide/faq.md
