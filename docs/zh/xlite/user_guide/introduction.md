@@ -6,7 +6,7 @@
 
 - 维护方:[openEuler SIG-Intelligence](https://www.openeuler.org/zh/sig/sig-intelligence)
 
-- 获取帮助:[openEuler SIG-Intelligence](https://www.openeuler.org/zh/sig/sig-intelligence)(邮件列表 intelligence@openeuler.org)、[openEuler 社区](https://atomgit.com/openeuler/community)
+- 获取帮助:[openEuler SIG-Intelligence](https://www.openeuler.org/zh/sig/sig-intelligence)(邮件列表 <intelligence@openeuler.org>)、[openEuler 社区](https://atomgit.com/openeuler/community)
 
 ## 基础介绍
 
@@ -36,4 +36,6 @@
 
 | 标签 | 当前状态 | 架构 |
 |--|--|--|
-|[0.2.0rc7-gf67cfb9-vllm_ascend0.34.0-torch_npu2.10.0.post7-cann9.2.1-python3.12-oe2403sp4](https://atomgit.com/openeuler/openeuler-docker-images/blob/master/AI/xlite/0.2.0rc7-gf67cfb9-vllm_ascend0.34.0-torch_npu2.10.0.post7-cann9.2.1-python3.12/24.03-lts-sp4/Dockerfile)| xlite 0.2.0rc7(GVirt test 分支 `f67cfb9`),搭配 vLLM 0.34.0 + vLLM-Ascend 0.34.0、torch_npu 2.10.0.post7、CANN 9.2.1,基于 openEuler 24.03-LTS-SP4 | arm64 |
+|`0.2.0rc7-gf67cfb9-vllm_ascend0.34.0-torch_npu2.10.0.post7-cann9.2.1-python3.12-oe2403sp4`| xlite 0.2.0rc7(GVirt test 分支 `f67cfb9`),搭配 vLLM 0.34.0 + vLLM-Ascend 0.34.0、torch_npu 2.10.0.post7、CANN 9.2.1,基于 openEuler 24.03-LTS-SP4 | arm64 |
+
+该标签对应 Dockerfile:`https://atomgit.com/openeuler/openeuler-docker-images/blob/master/AI/xlite/0.2.0rc7-gf67cfb9-vllm_ascend0.34.0-torch_npu2.10.0.post7-cann9.2.1-python3.12/24.03-lts-sp4/Dockerfile`
