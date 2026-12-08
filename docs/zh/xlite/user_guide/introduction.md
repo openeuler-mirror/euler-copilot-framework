@@ -38,4 +38,10 @@
 |--|--|--|
 |`0.2.0rc7-gf67cfb9-vllm_ascend0.34.0-torch_npu2.10.0.post7-cann9.2.1-python3.12-oe2403sp4`| xlite 0.2.0rc7(GVirt test 分支 `f67cfb9`),搭配 vLLM 0.34.0 + vLLM-Ascend 0.34.0、torch_npu 2.10.0.post7、CANN 9.2.1,基于 openEuler 24.03-LTS-SP4 | arm64 |
 
-该标签对应 Dockerfile:`https://atomgit.com/openeuler/openeuler-docker-images/blob/master/AI/xlite/0.2.0rc7-gf67cfb9-vllm_ascend0.34.0-torch_npu2.10.0.post7-cann9.2.1-python3.12/24.03-lts-sp4/Dockerfile`
+该标签对应 Dockerfile 位于 [openeuler/openeuler-docker-images](https://atomgit.com/openeuler/openeuler-docker-images) 仓库的 `AI/xlite` 目录下。
+
+## 支持与反馈
+
+- 请在 [openEuler SIG-Intelligence](https://www.openeuler.org/zh/sig/sig-intelligence) 社区报告问题并提问(邮件列表 <intelligence@openeuler.org>)。
+- xlite 上游仓库:<https://atomgit.com/openeuler/GVirt>
+- vLLM-Ascend 文档:<https://docs.vllm.ai/projects/ascend/>

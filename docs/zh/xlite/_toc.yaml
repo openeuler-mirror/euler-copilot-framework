@@ -8,5 +8,3 @@ sections:
     sections:
       - label: 快速入门
         href: ./user_guide/quick_start.md
-      - label: 常见问题
-        href: ./user_guide/faq.md

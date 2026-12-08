@@ -145,6 +145,6 @@ vllm serve "$MODEL_PATH" \
 
 Notes:
 
-- `--additional-config '{"xlite_graph_config":{"enabled":true,"full_mode":true}}'` enables xlite model execution. The entrypoint `start.sh` already passes this argument, so the `up` flow above runs in xlite full mode; vLLM never enables it implicitly — when running `vllm serve` by hand, add it explicitly (see the example below).
+- `--additional-config '{"xlite_graph_config":{"enabled":true,"full_mode":true}}'` enables xlite model execution. The entrypoint `start.sh` already passes this argument, so the `up` flow above runs in xlite full mode; vLLM never enables it implicitly — when running `vllm serve` by hand, add it explicitly (see [the example above](#starting-vllm-manually-inside-the-container)).
 - The image sets `XLITE_SPARSE_MLA=1`. Setting it to `0` makes GLM-5 sparse MLA take the `flash_mla_v2` path.
 - For short contexts or non-GLM-5 models, start without `xlite_graph_config` first, and enable xlite once the model runs correctly in its native path.

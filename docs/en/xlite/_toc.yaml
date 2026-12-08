@@ -8,5 +8,3 @@ sections:
     sections:
       - label: Quick Start
         href: ./user_guide/quick_start.md
-      - label: FAQ
-        href: ./user_guide/faq.md

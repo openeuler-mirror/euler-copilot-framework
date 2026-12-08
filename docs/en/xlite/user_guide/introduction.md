@@ -38,4 +38,10 @@ Tags consist of the xlite version, the vLLM-Ascend version, and the software sta
 |--|--|--|
 |`0.2.0rc7-gf67cfb9-vllm_ascend0.34.0-torch_npu2.10.0.post7-cann9.2.1-python3.12-oe2403sp4`| xlite 0.2.0rc7 (GVirt test branch `f67cfb9`), with vLLM 0.34.0 + vLLM-Ascend 0.34.0, torch_npu 2.10.0.post7, CANN 9.2.1, based on openEuler 24.03-LTS-SP4 | arm64 |
 
-Dockerfile for this tag: `https://atomgit.com/openeuler/openeuler-docker-images/blob/master/AI/xlite/0.2.0rc7-gf67cfb9-vllm_ascend0.34.0-torch_npu2.10.0.post7-cann9.2.1-python3.12/24.03-lts-sp4/Dockerfile`
+Dockerfiles for these tags live under the `AI/xlite` directory of the [openeuler/openeuler-docker-images](https://atomgit.com/openeuler/openeuler-docker-images) repository.
+
+## Support and Feedback
+
+- Report issues and ask questions in the [openEuler SIG-Intelligence](https://www.openeuler.org/zh/sig/sig-intelligence) community (mailing list <intelligence@openeuler.org>).
+- xlite upstream repository: <https://atomgit.com/openeuler/GVirt>
+- vLLM-Ascend documentation: <https://docs.vllm.ai/projects/ascend/>

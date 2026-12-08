@@ -145,6 +145,6 @@ vllm serve "$MODEL_PATH" \
 
 注意事项:
 
-- `--additional-config '{"xlite_graph_config":{"enabled":true,"full_mode":true}}'` 用于开启 xlite 模型执行。入口脚本 `start.sh` 已默认携带该参数,上文 `up` 流程即运行于 xlite full 模式;但 vLLM 不会隐式启用该配置,手动执行 `vllm serve` 时必须显式添加(见下文示例)。
+- `--additional-config '{"xlite_graph_config":{"enabled":true,"full_mode":true}}'` 用于开启 xlite 模型执行。入口脚本 `start.sh` 已默认携带该参数,上文 `up` 流程即运行于 xlite full 模式;但 vLLM 不会隐式启用该配置,手动执行 `vllm serve` 时必须显式添加(见[上文示例](#在容器内手动启动-vllm))。
 - 镜像设置了 `XLITE_SPARSE_MLA=1`。将其设为 `0` 会使 GLM-5 稀疏 MLA 改走 `flash_mla_v2` 路径。
 - 对于短上下文或非 GLM-5 模型,建议先不带 `xlite_graph_config` 启动,待模型原生运行正常后再启用 xlite。
