@@ -9,9 +9,9 @@ XPU Turbo 原名 sysHAX， 功能定位为K+X异构融合推理加速，主要�
 
 **推理动态调度**：
 
-  - 对于推理任务，prefill阶段属于计算密集型任务，decode阶段属于访存密集型任务。因此从计算资源的角度来说，prefill阶段适合在GPU/NPU等硬件上执行，而decode阶段可以放在CPU等硬件上执行。
+- 对于推理任务，prefill阶段属于计算密集型任务，decode阶段属于访存密集型任务。因此从计算资源的角度来说，prefill阶段适合在GPU/NPU等硬件上执行，而decode阶段可以放在CPU等硬件上执行。
 
-  - 此外，针对MOE模型，XPU Turbo还支持AF分离功能。XPU Turbo针对MOE模型可以将FFN阶段卸载至CPU侧，将Attention阶段卸载至xPU侧。通过卸载部分任务到CPU侧，从而带来总性能上的提升。  
+- 此外，针对MOE模型，XPU Turbo还支持AF分离功能。XPU Turbo针对MOE模型可以将FFN阶段卸载至CPU侧，将Attention阶段卸载至xPU侧。通过卸载部分任务到CPU侧，从而带来总性能上的提升。
 
 **CPU推理加速**：在CPU上通过NUMA亲和、并行优化、算子优化等方式，来加速CPU推理性能。
 
@@ -250,9 +250,9 @@ curl http://0.0.0.0:8010/v1/chat/completions -H "Content-Type: application/json"
 }'
 ```
 
-## 4. AF分离-部署流程
+## 4. AF分离-部署参考
 
-AF分离目前支持在Ascend NPU（910B系列）和沐曦GPU（metax C500）上的部署。由于正处于beta阶段，功能暂未完善，请关注 [sysHAX-adapter](https://gitcode.com/openeuler/sysHAX-adapter) 。尝鲜版部署流程可参考：
+本节不含具体部署步骤，请直接按下方 [sysHAX-adapter](https://gitcode.com/openeuler/sysHAX-adapter) 仓库 `docs/` 目录中对应硬件平台的尝鲜版部署文档操作（当前该仓库根目录 `README.md` 暂未包含部署说明）。AF分离与第 3 节的 PD分离为独立的二选一部署模式（当前 0.1.0 beta 版本不叠加部署）：AF分离面向 MoE 模型（当前仅支持 `Qwen3-30B-A3B`、`Qwen3-235B-A22B` 及其 GPTQ 量化版本），采用单容器 `sysHAX-adapter`（基于 vLLM 0.11.0）独立部署，无需额外安装 `sysHAX` 调度服务，硬件需满足鲲鹏 920 7280Z 搭配 Ascend 910B NPU 或沐曦 metax C500 GPU。由于功能仍处于 beta 阶段、尚未完善，尝鲜版部署流程请参考：
 
-- AF分离：[910B 部署流程](https://gitcode.com/openeuler/sysHAX-adapter/blob/dev/docs/sysHAX_AF_online_deployment_guide_on_CPU+NPU.md)
-- AF分离：[metax C500部署流程](https://gitcode.com/openeuler/sysHAX-adapter/blob/dev/docs/sysHAX_AF_online_deployment_guide_on_CPU+MUXI.md)
+- AF分离：[Ascend 910B 部署流程](https://gitcode.com/openeuler/sysHAX-adapter/blob/master/docs/sysHAX_AF_online_deployment_guide_on_CPU+NPU.md)
+- AF分离：[metax C500 部署流程](https://gitcode.com/openeuler/sysHAX-adapter/blob/master/docs/sysHAX_AF_online_deployment_guide_on_CPU+MUXI.md)
