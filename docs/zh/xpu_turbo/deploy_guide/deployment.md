@@ -252,7 +252,7 @@ curl http://0.0.0.0:8010/v1/chat/completions -H "Content-Type: application/json"
 
 ## 4. AF分离-部署参考
 
-本节不含具体部署步骤，请直接按下方 [sysHAX-adapter](https://gitcode.com/openeuler/sysHAX-adapter) 仓库 `docs/` 目录中对应硬件平台的尝鲜版部署文档操作（当前该仓库根目录 `README.md` 暂未包含部署说明）。AF分离与第 3 节的 PD分离为独立的二选一部署模式（当前 0.1.0 beta 版本不叠加部署）：AF分离面向 MoE 模型（当前仅支持 `Qwen3-30B-A3B`、`Qwen3-235B-A22B` 及其 GPTQ 量化版本），采用单容器 `sysHAX-adapter`（基于 vLLM 0.11.0）独立部署，无需额外安装 `sysHAX` 调度服务，硬件需满足鲲鹏 920 7280Z 搭配 Ascend 910B NPU 或沐曦 metax C500 GPU。由于功能仍处于 beta 阶段、尚未完善，尝鲜版部署流程请参考：
+本节不含具体部署步骤，请直接按下方 [sysHAX-adapter](https://gitcode.com/openeuler/sysHAX-adapter) 仓库 `docs/` 目录中对应硬件平台的尝鲜版部署文档操作（该仓库根目录 `README.md` 不包含部署说明）。AF分离与第 3 节的 PD分离为独立的二选一部署模式（当前 0.1.0 版本不叠加部署）：AF分离面向 MoE 模型（当前仅支持 `Qwen3-30B-A3B`、`Qwen3-235B-A22B` 及其 GPTQ 量化版本），采用单容器 `sysHAX-adapter`（基于 vLLM 0.11.0）独立部署，无需额外安装 `sysHAX` 调度服务，硬件需满足鲲鹏 920 7280Z 搭配 Ascend 910B NPU 或沐曦 metax C500 GPU。当前 AF分离处于 beta 尝鲜阶段，部署流程请参考：
 
-- AF分离：[Ascend 910B 部署流程](https://gitcode.com/openeuler/sysHAX-adapter/blob/master/docs/sysHAX_AF_online_deployment_guide_on_CPU+NPU.md)
-- AF分离：[metax C500 部署流程](https://gitcode.com/openeuler/sysHAX-adapter/blob/master/docs/sysHAX_AF_online_deployment_guide_on_CPU+MUXI.md)
+- AF分离：[《Ascend 910B 部署流程》](https://gitcode.com/openeuler/sysHAX-adapter/blob/master/docs/sysHAX_AF_online_deployment_guide_on_CPU+NPU.md)
+- AF分离：[《metax C500 部署流程》](https://gitcode.com/openeuler/sysHAX-adapter/blob/master/docs/sysHAX_AF_online_deployment_guide_on_CPU+MUXI.md)
