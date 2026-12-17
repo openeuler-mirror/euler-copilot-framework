@@ -22,6 +22,7 @@ sections:
         href: ./opencode_guide/user_guide.md
       - label: OpenCode Agent 介绍
         href: ./opencode_guide/agent_introduce.md
+  # social_software_guide 仅支持国内版飞书，暂不纳入 docs/en 英文翻译
   - label: 社交软件对接指南
     sections:
       - label: 桥接器介绍
